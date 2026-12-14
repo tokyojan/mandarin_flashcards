@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Taipei Anki — Taiwanese Mandarin (A1–A2)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'Noto Sans TC', 'sans-serif'],
+            tc: ['Noto Sans TC', 'PingFang TC', 'Heiti TC', 'sans-serif'],
+          },
+          colors: {
+            ios: {
+              bg: '#F2F2F7',
+              card: '#FFFFFF',
+              darkBg: '#000000',
+              darkCard: '#1C1C1E',
+              darkElevated: '#2C2C2E',
+              blue: '#007AFF',
+              green: '#34C759',
+              orange: '#FF9500',
+              red: '#FF3B30',
+              indigo: '#5856D6',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+    html, body {
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans TC', sans-serif;
+    }
+    .app-shell {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-top: var(--sat);
+      padding-bottom: var(--sab);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .tap-btn {
+      min-height: 48px;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, opacity 0.12s ease, background-color 0.15s ease;
+    }
+    .tap-btn:active {
+      transform: scale(0.97);
+      opacity: 0.88;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.96); opacity: 0.9; }
+      50% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(0.96); opacity: 0.9; }
+    }
+    .speaking-active {
+      animation: pulseRing 0.9s infinite ease-in-out;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .reveal-anim {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-[#E5E5EA] dark:bg-[#0A0A0C] text-slate-900 dark:text-slate-100 flex justify-center">
+  <!-- Main Mobile-First iOS Container (full screen on iPhone, centered phone frame on desktop) -->
+  <div id="app" class="app-shell w-full max-w-[440px] bg-ios-bg dark:bg-ios-darkBg sm:shadow-2xl sm:border-x sm:border-slate-300/60 dark:sm:border-slate-800 relative overflow-hidden">
+    <!-- Dynamic View Container -->
+    <div id="view-container" class="flex-1 flex flex-col overflow-hidden"></div>
+
+    <!-- Bottom Tab Bar (Hidden during active study session) -->
+    <nav id="bottom-nav" class="bg-white/90 dark:bg-[#161618]/90 backdrop-blur-xl border-t border-slate-200/80 dark:border-slate-800/80 px-2 pt-1.5 pb-2 grid grid-cols-4 gap-1 shrink-0 z-30">
+      <button data-tab="decks" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl min-h-[48px] text-ios-blue">
+        <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        <span class="text-[11px] font-semibold">Decks</span>
+      </button>
+      <button data-tab="browse" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl min-h-[48px] text-slate-500 dark:text-slate-400">
+        <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+        <span class="text-[11px] font-semibold">Browse</span>
+      </button>
+      <button data-tab="radicals" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl min-h-[48px] text-slate-500 dark:text-slate-400">
+        <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7"/></svg>
+        <span class="text-[11px] font-semibold">Radicals</span>
+      </button>
+      <button data-tab="stats" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl min-h-[48px] text-slate-500 dark:text-slate-400">
+        <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span class="text-[11px] font-semibold">Stats</span>
+      </button>
+    </nav>
+
+    <!-- Reusable Modal Overlay (Add Card, Word Preview, Confirm Reset, Toast) -->
+    <div id="modal-root" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"></div>
+    <div id="toast" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg pointer-events-none transition-all"></div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. RADICALS DICTIONARY (32 High-Frequency Radicals)
+     *************************************************************************/
+    const RADICALS = {
+      '氵': { name: 'Water', meaning: 'water, liquid, washing, wet', examples: [{zh:'洗',py:'xǐ',en:'wash'}, {zh:'湯',py:'tāng',en:'soup'}, {zh:'海',py:'hǎi',en:'ocean'}], chars: '洗漿油湯汁溫濕潮渴游泳海漢汽泡汗涼清清潔洗澡' },
+      '口': { name: 'Mouth', meaning: 'mouth, eating, speaking, sound', examples: [{zh:'吃',py:'chī',en:'eat'}, {zh:'喝',py:'hē',en:'drink'}, {zh:'咖',py:'kā',en:'coffee'}], chars: '口吃喝咖啡吐司味問商叫吹咳嗽唱嘴嗎呢吧呀啊哪' },
+      '扌': { name: 'Hand', meaning: 'hand actions, holding, pushing', examples: [{zh:'打',py:'dǎ',en:'hit/call'}, {zh:'拉',py:'lā',en:'pull'}, {zh:'抱',py:'bào',en:'hold/boulder'}], chars: '打拉抱換掃挑找拿接推掛提擦拍指抓握搬' },
+      '木': { name: 'Wood', meaning: 'wood, trees, furniture, plants', examples: [{zh:'桌',py:'zhuō',en:'table'}, {zh:'椅',py:'yǐ',en:'chair'}, {zh:'機',py:'jī',en:'machine'}], chars: '木桌椅機杯枕樓橋樹林板果蘋果檸檬茶條查' },
+      '飠': { name: 'Food', meaning: 'food, eating, meals', examples: [{zh:'飯',py:'fàn',en:'rice/meal'}, {zh:'飲',py:'yǐn',en:'drink'}, {zh:'餅',py:'bǐng',en:'biscuit'}], chars: '飯飲餅餓飽館餐餃麵' },
+      '金': { name: 'Metal', meaning: 'metal, tools, money, keys', examples: [{zh:'錢',py:'qián',en:'money'}, {zh:'鍋',py:'guō',en:'pot'}, {zh:'鑰',py:'yào',en:'key'}], chars: '金錢銀鍋鏡鑰匙鐘鎖鐵針鍵錯鋪' },
+      '訁': { name: 'Speech', meaning: 'speech, language, talking', examples: [{zh:'話',py:'huà',en:'speech'}, {zh:'語',py:'yǔ',en:'language'}, {zh:'護',py:'hù',en:'protect'}], chars: '話語說請謝認識計記許護訪課試讀講' },
+      '忄': { name: 'Heart', meaning: 'feelings, emotions, mind', examples: [{zh:'忙',py:'máng',en:'busy'}, {zh:'快',py:'kuài',en:'fast/happy'}, {zh:'慢',py:'màn',en:'slow'}], chars: '忙快慢怕慣懂愉惜情急想感意心' },
+      '火': { name: 'Fire', meaning: 'fire, heat, cooking', examples: [{zh:'熱',py:'rè',en:'hot'}, {zh:'煮',py:'zhǔ',en:'boil/cook'}, {zh:'燈',py:'dēng',en:'lamp'}], chars: '火熱煮燒烤炒燈點煙煩燙' },
+      '足': { name: 'Foot', meaning: 'foot, walking, running, jumping', examples: [{zh:'跑',py:'pǎo',en:'run'}, {zh:'跳',py:'tiào',en:'jump'}, {zh:'路',py:'lù',en:'road'}], chars: '足跑跳路踢踩跟蹲跨距' },
+      '車': { name: 'Vehicle', meaning: 'vehicles, wheels, transport', examples: [{zh:'車',py:'chē',en:'car'}, {zh:'轉',py:'zhuǎn',en:'turn'}, {zh:'輕',py:'qīng',en:'light'}], chars: '車轉輕較輸載軟輪' },
+      '辶': { name: 'Walk / Road', meaning: 'movement, walking, distance', examples: [{zh:'近',py:'jìn',en:'near'}, {zh:'遠',py:'yuǎn',en:'far'}, {zh:'遲',py:'chí',en:'late'}], chars: '辶近遠遲進退送過這道通達運逛遇' },
+      '艹': { name: 'Grass / Plant', meaning: 'plants, vegetables, herbs, medicine', examples: [{zh:'菜',py:'cài',en:'vegetable/dish'}, {zh:'茶',py:'chá',en:'tea'}, {zh:'藥',py:'yào',en:'medicine'}], chars: '艹菜茶藥蘋果蔬菜蒜蔥花草藍落' },
+      '竹': { name: 'Bamboo', meaning: 'bamboo, utensils, tubes, lists', examples: [{zh:'筷',py:'kuài',en:'chopsticks'}, {zh:'笑',py:'xiào',en:'laugh'}, {zh:'筆',py:'bǐ',en:'pen'}], chars: '竹筷笑筆等第算箱籃筋簡' },
+      '糸': { name: 'Silk / Thread', meaning: 'thread, rope, fabrics, colors', examples: [{zh:'紅',py:'hóng',en:'red'}, {zh:'綠',py:'lǜ',en:'green'}, {zh:'繩',py:'shéng',en:'rope'}], chars: '糸紅綠繩線紙給結練累緊細組' },
+      '衤': { name: 'Clothing', meaning: 'clothes, garments, textiles', examples: [{zh:'褲',py:'kù',en:'pants'}, {zh:'被',py:'bèi',en:'blanket'}, {zh:'襪',py:'wà',en:'socks'}], chars: '衤衣褲被襪襯衫袖裙袋裝' },
+      '石': { name: 'Stone', meaning: 'stone, rock, bowls, hard objects', examples: [{zh:'碗',py:'wǎn',en:'bowl'}, {zh:'石',py:'shí',en:'stone'}, {zh:'破',py:'pò',en:'broken'}], chars: '石碗破硬礦碼研確' },
+      '山': { name: 'Mountain', meaning: 'mountains, cliffs, peaks', examples: [{zh:'山',py:'shān',en:'mountain'}, {zh:'岩',py:'yán',en:'rock/cliff'}, {zh:'島',py:'dǎo',en:'island'}], chars: '山岩島峰岸歲崇' },
+      '雨': { name: 'Rain / Weather', meaning: 'rain, clouds, weather, electricity', examples: [{zh:'雨',py:'yǔ',en:'rain'}, {zh:'電',py:'diàn',en:'electricity'}, {zh:'零',py:'líng',en:'zero'}], chars: '雨電零雪雲雷霧露需' },
+      '疒': { name: 'Illness', meaning: 'sickness, pain, medical conditions', examples: [{zh:'病',py:'bìng',en:'sick'}, {zh:'痛',py:'tòng',en:'pain'}, {zh:'痠',py:'suān',en:'sore'}], chars: '疒病痛痠瘦疲症療癒' },
+      '貝': { name: 'Money / Value', meaning: 'money, buying, selling, value', examples: [{zh:'買',py:'mǎi',en:'buy'}, {zh:'貴',py:'guì',en:'expensive'}, {zh:'費',py:'fèi',en:'fee'}], chars: '貝買賣貴費貨財貼賽質購貸' },
+      '刂': { name: 'Knife', meaning: 'cutting, knives, dividing', examples: [{zh:'到',py:'dào',en:'arrive'}, {zh:'刷',py:'shuā',en:'brush/swipe'}, {zh:'切',py:'qiē',en:'cut'}], chars: '刀切刷到別利前刻剩剛' },
+      '月': { name: 'Body / Flesh', meaning: 'body parts, organs, meat', examples: [{zh:'臉',py:'liǎn',en:'face'}, {zh:'肚',py:'dù',en:'stomach'}, {zh:'腳',py:'jiǎo',en:'foot'}], chars: '臉肚腳肌肉背膝肘肥腦服朋' },
+      '皿': { name: 'Vessel / Dish', meaning: 'dishes, bowls, plates, containers', examples: [{zh:'盤',py:'pán',en:'plate'}, {zh:'鹽',py:'yán',en:'salt'}, {zh:'盒',py:'hé',en:'box'}], chars: '皿盤鹽盒盆蓋盛藍' },
+      '門': { name: 'Door / Gate', meaning: 'doors, rooms, opening, closing', examples: [{zh:'門',py:'mén',en:'door'}, {zh:'開',py:'kāi',en:'open'}, {zh:'關',py:'guān',en:'close'}], chars: '門開關間問聞鬧閃' },
+      '頁': { name: 'Head', meaning: 'head, face, pages', examples: [{zh:'頭',py:'tóu',en:'head'}, {zh:'題',py:'tí',en:'topic/problem'}, {zh:'領',py:'lǐng',en:'receive/collar'}], chars: '頁頭題領預順煩顏' },
+      '目': { name: 'Eye', meaning: 'eyes, seeing, sleeping', examples: [{zh:'睡',py:'shuì',en:'sleep'}, {zh:'眼',py:'yǎn',en:'eye'}, {zh:'看',py:'kàn',en:'look'}], chars: '目睡眼看睛省相' },
+      '日': { name: 'Sun / Time', meaning: 'sun, days, time, weather', examples: [{zh:'早',py:'zǎo',en:'early/morning'}, {zh:'明',py:'míng',en:'bright/tomorrow'}, {zh:'晴',py:'qíng',en:'sunny'}], chars: '日早明昨星時晚晴暖暑暗' },
+      '土': { name: 'Earth / Ground', meaning: 'earth, ground, places, walls', examples: [{zh:'地',py:'dì',en:'ground/place'}, {zh:'場',py:'chǎng',en:'field/venue'}, {zh:'壁',py:'bì',en:'wall'}], chars: '土地場壁坐垃圾城塊壞塞' },
+      '亻': { name: 'Person', meaning: 'people, human actions', examples: [{zh:'休',py:'xiū',en:'rest'}, {zh:'便',py:'biàn',en:'convenient'}, {zh:'價',py:'jià',en:'price'}], chars: '亻你他休便價件位住作保停健' },
+      '女': { name: 'Woman', meaning: 'women, family, good', examples: [{zh:'好',py:'hǎo',en:'good'}, {zh:'媽',py:'mā',en:'mom'}, {zh:'奶',py:'nǎi',en:'milk'}], chars: '女好媽媽奶姐妹始姓要' },
+      '宀': { name: 'Roof / House', meaning: 'houses, rooms, safety, inside', examples: [{zh:'家',py:'jiā',en:'home'}, {zh:'室',py:'shì',en:'room'}, {zh:'安',py:'ān',en:'safe'}], chars: '宀家室安客完定宿寄寒察' }
+    };
+
+    /*************************************************************************
+     * 2. DECKS & 240 VOCABULARY WORDS (12 Decks × 20 Words, A1–A2 Taiwan Mandarin)
+     *************************************************************************/
+    const DECKS = [
+      { id: 'morning', icon: '🌅', title: 'Morning & Breakfast', zh: '早晨與早餐', color: 'from-amber-400 to-orange-500' },
+      { id: 'commute', icon: '🚇', title: 'Commuting & Transport', zh: '通勤與交通', color: 'from-blue-500 to-cyan-500' },
+      { id: 'work', icon: '💻', title: 'Work & Office Life', zh: '工作與辦公室', color: 'from-indigo-500 to-violet-500' },
+      { id: 'restaurant', icon: '🍜', title: 'Restaurants & Drinks', zh: '餐廳與點餐', color: 'from-rose-500 to-red-500' },
+      { id: 'kitchen', icon: '🥬', title: 'Supermarket & Kitchen', zh: '超市與廚房', color: 'from-emerald-500 to-teal-500' },
+      { id: 'climbing', icon: '🧗', title: 'Climbing Gym & Exercise', zh: '攀岩與運動', color: 'from-orange-500 to-amber-600' },
+      { id: 'evening', icon: '🌙', title: 'Evening & Bedtime', zh: '晚上與睡前', color: 'from-slate-600 to-indigo-700' },
+      { id: 'home', icon: '🏠', title: 'Home & Chores', zh: '居家與家務', color: 'from-teal-500 to-cyan-600' },
+      { id: 'shopping', icon: '🏪', title: '7-Eleven & Shopping', zh: '超商與購物', color: 'from-green-500 to-emerald-600' },
+      { id: 'weather', icon: '🌦️', title: 'Weather & Time', zh: '天氣與時間', color: 'from-sky-500 to-blue-600' },
+      { id: 'health', icon: '🏥', title: 'Health & Body', zh: '健康與身體', color: 'from-red-500 to-pink-600' },
+      { id: 'social', icon: '🏮', title: 'Social & Leisure', zh: '社交與休閒', color: 'from-purple-500 to-fuchsia-600' }
+    ];
+
+    // Compact tuple format: [id, deckId, level, pos, en, zh, zhuyin, pinyin, exZh, exPy, exEn, radHint]
+    const RAW_CARDS = [
+      // 1. Morning Routine & Breakfast (20)
+      ['m01','morning','A1','v.','wake up','起床','ㄑㄧˇ ㄔㄨㄤˊ','qǐchuáng','我每天七點起床。','Wǒ měitiān qī diǎn qǐchuáng.','I wake up at 7 every day.',''],
+      ['m02','morning','A1','v.','brush teeth','刷牙','ㄕㄨㄚ ㄧㄚˊ','shuāyá','起床後要先刷牙。','Qǐchuáng hòu yào xiān shuāyá.','You should brush your teeth after waking up.','刂'],
+      ['m03','morning','A1','v.','wash face','洗臉','ㄒㄧˇ ㄌㄧㄢˇ','xǐliǎn','我用冷水洗臉。','Wǒ yòng lěngshuǐ xǐliǎn.','I wash my face with cold water.','氵'],
+      ['m04','morning','A2','n.','towel','毛巾','ㄇㄠˊ ㄐㄧㄣ','máojīn','這條毛巾很乾淨。','Zhè tiáo máojīn hěn gānjìng.','This towel is very clean.',''],
+      ['m05','morning','A2','n.','toothbrush','牙刷','ㄧㄚˊ ㄕㄨㄚ','yáshuā','我需要買新的牙刷。','Wǒ xūyào mǎi xīn de yáshuā.','I need to buy a new toothbrush.','刂'],
+      ['m06','morning','A1','n.','clothes','衣服','ㄧ ㄈㄨˊ','yīfú','今天要穿什麼衣服？','Jīntiān yào chuān shénme yīfú?','What clothes should I wear today?','衤'],
+      ['m07','morning','A1','n.','pants','褲子','ㄎㄨˋ ㄗ˙','kùzi','這件褲子很舒服。','Zhè jiàn kùzi hěn shūfú.','These pants are very comfortable.','衤'],
+      ['m08','morning','A1','n.','shoes','鞋子','ㄒㄧㄝˊ ㄗ˙','xiézi','出門前記得穿鞋子。','Chūmén qián jìdé chuān xiézi.','Remember to put on your shoes before going out.',''],
+      ['m09','morning','A1','n.','breakfast','早餐','ㄗㄠˇ ㄘㄢ','zǎocān','台北的早餐店很多。','Táiběi de zǎocān diàn hěn duō.','There are many breakfast shops in Taipei.','日'],
+      ['m10','morning','A1','n.','milk','牛奶','ㄋㄧㄡˊ ㄋㄞˇ','niúnǎi','我喜歡喝熱牛奶。','Wǒ xǐhuān hē rè niúnǎi.','I like drinking hot milk.','女'],
+      ['m11','morning','A2','n.','soy milk','豆漿','ㄉㄡˋ ㄐㄧㄤ','dòujiāng','我要一杯無糖豆漿。','Wǒ yào yī bēi wútáng dòujiāng.','I would like a cup of unsweetened soy milk.','氵'],
+      ['m12','morning','A1','n.','coffee','咖啡','ㄎㄚ ㄈㄟ','kāfēi','我每天早上喝一杯咖啡。','Wǒ měitiān zǎoshang hē yī bēi kāfēi.','I drink a cup of coffee every morning.','口'],
+      ['m13','morning','A1','n.','egg','蛋','ㄉㄢˋ','dàn','早餐我想加一顆蛋。','Zǎocān wǒ xiǎng jiā yī kē dàn.','I want to add an egg to my breakfast.',''],
+      ['m14','morning','A2','n.','toast','吐司','ㄊㄨˇ ㄙ','tǔsī','我要一份起司蛋吐司。','Wǒ yào yī fèn qǐsī dàn tǔsī.','I want a cheese and egg toast.','口'],
+      ['m15','morning','A1','n.','sandwich','三明治','ㄙㄢ ㄇㄧㄥˊ ㄓˋ','sānmíngzhì','我買了一個火腿三明治。','Wǒ mǎi le yī gè huǒtuǐ sānmíngzhì.','I bought a ham sandwich.',''],
+      ['m16','morning','A1','n.','bread','麵包','ㄇㄧㄢˋ ㄅㄠ','miànbāo','這家店的麵包很香。','Zhè jiā diàn de miànbāo hěn xiāng.','The bread from this shop smells great.',''],
+      ['m17','morning','A2','n.','mirror','鏡子','ㄐㄧㄥˋ ㄗ˙','jìngzi','我在鏡子前整理頭髮。','Wǒ zài jìngzi qián zhěnglǐ tóufǎ.','I fix my hair in front of the mirror.','金'],
+      ['m18','morning','A1','v.','wear','穿','ㄔㄨㄢ','chuān','外面很冷，多穿一點。','Wàimiàn hěn lěng, duō chuān yīdiǎn.','It is cold outside, wear more layers.',''],
+      ['m19','morning','A2','v.','be late','遲到','ㄔˊ ㄉㄠˋ','chídào','快一點，我們要遲到了！','Kuài yīdiǎn, wǒmen yào chídào le!','Hurry up, we are going to be late!','辶'],
+      ['m20','morning','A1','n.','morning','早上','ㄗㄠˇ ㄕㄤˋ','zǎoshang','早上好！今天天氣不錯。','Zǎoshang hǎo! Jīntiān tiānqì bùcuò.','Good morning! The weather is nice today.','日'],
+
+      // 2. Commuting & Taipei Transport (20)
+      ['c01','commute','A1','n.','car','汽車','ㄑㄧˋ ㄔㄜ','qìchē','這輛汽車很省油。','Zhè liàng qìchē hěn shěngyóu.','This car is very fuel-efficient.','車'],
+      ['c02','commute','A1','v.','drive','開車','ㄎㄞ ㄔㄜ','kāichē','我每天開車去上班。','Wǒ měitiān kāichē qù shàngbān.','I drive to work every day.','門'],
+      ['c03','commute','A2','v.','park (a car)','停車','ㄊㄧㄥˊ ㄔㄜ','tíngchē','台北很難找到地方停車。','Táiběi hěn nán zhǎodào dìfāng tíngchē.','It is hard to find parking in Taipei.','亻'],
+      ['c04','commute','A2','v.','refuel / gas up','加油','ㄐㄧㄚ ㄧㄡˊ','jiāyóu','車子沒油了，要去加油。','Chēzi méi yóu le, yào qù jiāyóu.','The car is out of gas, need to refuel.','氵'],
+      ['c05','commute','A1','n.','road / street','馬路','ㄇㄚˇ ㄌㄨˋ','mǎlù','過馬路要小心看車。','Guò mǎlù yào xiǎoxīn kàn chē.','Be careful watching for cars when crossing the road.','足'],
+      ['c06','commute','A2','n.','traffic light','紅綠燈','ㄏㄨㄥˊ ㄌㄩˋ ㄉㄥ','hónglǜdēng','前面那個紅綠燈右轉。','Qiánmiàn nàgè hónglǜdēng yòuzhuǎn.','Turn right at the traffic light ahead.','糸'],
+      ['c07','commute','A1','n.','bus','公車','ㄍㄨㄥ ㄔㄜ','gōngchē','我下班後搭公車回家。','Wǒ xiàbān hòu dā gōngchē huíjiā.','I take the bus home after work.','車'],
+      ['c08','commute','A1','n.','MRT / subway','捷運','ㄐㄧㄝˊ ㄩㄣˋ','jiéyùn','台北捷運非常乾淨方便。','Táiběi jiéyùn fēicháng gānjìng fāngbiàn.','The Taipei MRT is very clean and convenient.','辶'],
+      ['c09','commute','A1','n.','station','車站','ㄔㄜ ㄓㄢˋ','chēzhàn','台北車站離這裡很近。','Táiběi chēzhàn lí zhèlǐ hěn jìn.','Taipei Main Station is very close to here.','車'],
+      ['c10','commute','A1','n.','EasyCard','悠遊卡','ㄧㄡ ㄧㄡˊ ㄎㄚˇ','Yōuyóukǎ','搭公車和捷運都可以刷悠遊卡。','Dā gōngchē hé jiéyùn dōu kěyǐ shuā Yōuyóukǎ.','You can swipe an EasyCard on both buses and the MRT.','氵'],
+      ['c11','commute','A1','n.','scooter / motorbike','機車','ㄐㄧ ㄔㄜ','jīchē','台灣路上有很多機車。','Táiwān lùshàng yǒu hěn duō jīchē.','There are many scooters on the roads in Taiwan.','木'],
+      ['c12','commute','A2','n.','helmet','安全帽','ㄢ ㄑㄩㄢˊ ㄇㄠˋ','ānquánmào','騎機車一定要戴安全帽。','Qí jīchē yīdìng yào dài ānquánmào.','You must wear a helmet when riding a scooter.','宀'],
+      ['c13','commute','A2','n.','crosswalk','斑馬線','ㄅㄢ ㄇㄚˇ ㄒㄧㄢˋ','bānmǎxiàn','行人要走斑馬線。','Xíngrén yào zǒu bānmǎxiàn.','Pedestrians should use the crosswalk.','糸'],
+      ['c14','commute','A2','v.','traffic jam','塞車','ㄙㄞ ㄔㄜ','sāichē','下班時間常常塞車。','Xiàbān shíjiān chángcháng sāichē.','There are often traffic jams during rush hour.','土'],
+      ['c15','commute','A1','n.','map','地圖','ㄉㄧˋ ㄊㄨˊ','dìtú','我用手機看地圖。','Wǒ yòng shǒujī kàn dìtú.','I check the map on my phone.','土'],
+      ['c16','commute','A1','n.','left side','左邊','ㄗㄨㄛˇ ㄅㄧㄢ','zuǒbiān','銀行在左邊。','Yínháng zài zuǒbiān.','The bank is on the left.',''],
+      ['c17','commute','A1','n.','right side','右邊','ㄧㄡˋ ㄅㄧㄢ','yòubiān','出口在右邊。','Chūkǒu zài yòubiān.','The exit is on the right.',''],
+      ['c18','commute','A1','n.','exit','出口','ㄔㄨ ㄎㄡˇ','chūkǒu','我們在三號出口見面。','Wǒmen zài sānhào chūkǒu jiànmiàn.','Let’s meet at Exit 3.','口'],
+      ['c19','commute','A1','n.','ticket','車票','ㄔㄜ ㄆㄧㄠˋ','chēpiào','我買了去高雄的車票。','Wǒ mǎi le qù Gāoxióng de chēpiào.','I bought a ticket to Kaohsiung.','車'],
+      ['c20','commute','A2','v.','arrive','到達','ㄉㄠˋ ㄉㄚˊ','dàodá','我們已經到達公司了。','Wǒmen yǐjīng dàodá gōngsī le.','We have already arrived at the company.','辶'],
+
+      // 3. Work & Office Life (20)
+      ['w01','work','A1','n./v.','work','工作','ㄍㄨㄥ ㄗㄨㄛˋ','gōngzuò','我很喜歡現在的工作。','Wǒ hěn xǐhuān xiànzài de gōngzuò.','I really like my current job.','亻'],
+      ['w02','work','A1','n.','company','公司','ㄍㄨㄥ ㄙ','gōngsī','我的公司在信義區。','Wǒ de gōngsī zài Xìnyì qū.','My company is in Xinyi District.',''],
+      ['w03','work','A1','n.','office','辦公室','ㄅㄢˋ ㄍㄨㄥ ㄕˋ','bàngōngshì','辦公室的冷氣很強。','Bàngōngshì de lěngqì hěn qiáng.','The AC in the office is very strong.','宀'],
+      ['w04','work','A1','n.','colleague','同事','ㄊㄨㄥˊ ㄕˋ','tóngshì','我和同事一起去吃午餐。','Wǒ hé tóngshì yīqǐ qù chī wǔcān.','I go to lunch with my colleagues.',''],
+      ['w05','work','A2','n.','manager / boss','主管','ㄓㄨˇ ㄍㄨㄢˇ','zhǔguǎn','主管今天不在辦公室。','Zhǔguǎn jīntiān bù zài bàngōngshì.','The manager is not in the office today.','竹'],
+      ['w06','work','A1','n.','computer','電腦','ㄉㄧㄢˋ ㄋㄠˇ','diànnǎo','我每天用電腦工作。','Wǒ měitiān yòng diànnǎo gōngzuò.','I use a computer for work every day.','雨'],
+      ['w07','work','A2','n.','keyboard','鍵盤','ㄐㄧㄢˋ ㄆㄢˊ','jiànpán','這個鍵盤打字很順手。','Zhège jiànpán dǎzì hěn shùnshǒu.','This keyboard feels great to type on.','金'],
+      ['w08','work','A2','n.','mouse (computer)','滑鼠','ㄏㄨㄚˊ ㄕㄨˇ','huáshǔ','我的滑鼠沒電了。','Wǒ de huáshǔ méidiàn le.','My mouse is out of battery.','氵'],
+      ['w09','work','A2','n.','screen / monitor','螢幕','ㄧㄥˊ ㄇㄨˋ','yíngmù','看螢幕太久眼睛會累。','Kàn yíngmù tài jiǔ yǎnjīng huì lèi.','Looking at the screen too long tires the eyes.',''],
+      ['w10','work','A2','n.','email','電子郵件','ㄉㄧㄢˋ ㄗˇ ㄧㄡˊ ㄐㄧㄢˋ','diànzǐ yóujiàn','請收一下電子郵件。','Qǐng shōu yīxià diànzǐ yóujiàn.','Please check your email.','雨'],
+      ['w11','work','A1','v.','have a meeting','開會','ㄎㄞ ㄏㄨㄟˋ','kāihuì','我們十點要開會。','Wǒmen shí diǎn yào kāihuì.','We have a meeting at 10 o’clock.','門'],
+      ['w12','work','A1','n.','desk','書桌','ㄕㄨ ㄓㄨㄛ','shūzhuō','我的書桌上有一杯咖啡。','Wǒ de shūzhuō shàng yǒu yī bēi kāfēi.','There is a cup of coffee on my desk.','木'],
+      ['w13','work','A1','n.','chair','椅子','ㄧˇ ㄗ˙','yǐzi','這張椅子很好坐。','Zhè zhāng yǐzi hěn hǎozuò.','This chair is very comfortable to sit in.','木'],
+      ['w14','work','A1','n.','phone call','電話','ㄉㄧㄢˋ ㄏㄨㄚˋ','diànhuà','不好意思，我接個電話。','Bùhǎoyìsi, wǒ jiē gè diànhuà.','Excuse me, I need to take a phone call.','訁'],
+      ['w15','work','A2','n.','file / document','文件','ㄨㄣˊ ㄐㄧㄢˋ','wénjiàn','這份文件需要簽名。','Zhè fèn wénjiàn xūyào qiānmíng.','This document needs a signature.','亻'],
+      ['w16','work','A1','adj.','busy','忙','ㄇㄤˊ','máng','你最近工作忙嗎？','Nǐ zuìjìn gōngzuò máng ma?','Have you been busy with work lately?','忄'],
+      ['w17','work','A1','adj.','tired','累','ㄌㄟˋ','lèi','今天工作了一整天，好累。','Jīntiān gōngzuò le yī zhěngtiān, hǎo lèi.','Worked all day today, so tired.','糸'],
+      ['w18','work','A1','v.','rest / take a break','休息','ㄒㄧㄡ ㄒㄧˊ','xiūxí','我們先休息十分鐘吧。','Wǒmen xiān xiūxí shí fēnzhōng ba.','Let’s take a 10-minute break first.','亻'],
+      ['w19','work','A2','v.','work overtime','加班','ㄐㄧㄚ ㄅㄢ','jiābān','我今晚不用加班。','Wǒ jīnwǎn bùyòng jiābān.','I don’t have to work overtime tonight.',''],
+      ['w20','work','A1','n.','problem / question','問題','ㄨㄣˋ ㄊㄧˊ','wèntí','這個問題我們一起解決。','Zhège wèntí wǒmen yīqǐ jiějué.','Let’s solve this problem together.','頁'],
+
+      // 4. Restaurants, Lunch & Drinks (20)
+      ['r01','restaurant','A1','n.','restaurant','餐廳','ㄘㄢ ㄊㄧㄥ','cāntīng','這家餐廳的菜很好吃。','Zhè jiā cāntīng de cài hěn hǎochī.','The food at this restaurant is delicious.','飠'],
+      ['r02','restaurant','A1','n.','menu','菜單','ㄘㄞˋ ㄉㄢ','càidān','請問可以給我菜單嗎？','Qǐngwèn kěyǐ gěi wǒ càidān ma?','Excuse me, could you give me the menu?','艹'],
+      ['r03','restaurant','A1','v.','order food','點餐','ㄉㄧㄢˇ ㄘㄢ','diǎncān','不好意思，我們要點餐。','Bùhǎoyìsi, wǒmen yào diǎncān.','Excuse me, we would like to order.','火'],
+      ['r04','restaurant','A2','v.','dine in','內用','ㄋㄟˋ ㄩㄥˋ','nèiyòng','請問內用還是外帶？','Qǐngwèn nèiyòng háishì wàidài?','For here or to go?',''],
+      ['r05','restaurant','A2','v.','takeout','外帶','ㄨㄞˋ ㄉㄞˋ','wàidài','我要外帶一份牛肉麵。','Wǒ yào wàidài yī fèn niúròumiàn.','I want one beef noodle soup to go.',''],
+      ['r06','restaurant','A2','v.','pay the bill','結帳','ㄐㄧㄝˊ ㄓㄤˋ','jiézhàng','不好意思，請問在哪裡結帳？','Bùhǎoyìsi, qǐngwèn zài nǎlǐ jiézhàng?','Excuse me, where do I pay the bill?','糸'],
+      ['r07','restaurant','A1','adj.','delicious','好吃','ㄏㄠˇ ㄔ','hǎochī','這個滷肉飯超好吃！','Zhège lǔròufàn chāo hǎochī!','This braised pork rice is super delicious!','口'],
+      ['r08','restaurant','A1','adj.','spicy','辣','ㄌㄚˋ','là','請問小辣可以嗎？','Qǐngwèn xiǎolà kěyǐ ma?','Is mildly spicy okay?',''],
+      ['r09','restaurant','A1','adj.','sweet','甜','ㄊㄧㄢˊ','tián','我不喜歡太甜的飲料。','Wǒ bù xǐhuān tài tián de yǐnliào.','I don’t like overly sweet drinks.',''],
+      ['r10','restaurant','A1','n.','soup','湯','ㄊㄤ','tāng','冬天喝熱湯很舒服。','Dōngtiān hē rètāng hěn shūfú.','Drinking hot soup in winter feels great.','氵'],
+      ['r11','restaurant','A1','n.','white rice','白飯','ㄅㄞˊ ㄈㄢˋ','báifàn','老闆，我要一碗白飯。','Lǎobǎn, wǒ yào yī wǎn báifàn.','Boss, I’d like a bowl of white rice.','飠'],
+      ['r12','restaurant','A1','n.','noodles','麵','ㄇㄧㄢˋ','miàn','中午我們去吃麵吧。','Zhōngwǔ wǒmen qù chī miàn ba.','Let’s go eat noodles for lunch.',''],
+      ['r13','restaurant','A2','n.','bento / lunchbox','便當','ㄅㄧㄢˋ ㄉㄤ','biàndāng','我買了一個雞腿便當。','Wǒ mǎi le yī gè jītuǐ biàndāng.','I bought a chicken leg bento box.','亻'],
+      ['r14','restaurant','A1','n.','beef','牛肉','ㄋㄧㄡˊ ㄖㄡˋ','niúròu','台灣的牛肉麵很有名。','Táiwān de niúròumiàn hěn yǒumíng.','Taiwan’s beef noodle soup is very famous.',''],
+      ['r15','restaurant','A1','n.','pork','豬肉','ㄓㄨ ㄖㄡˋ','zhūròu','這些水餃是豬肉的。','Zhèxiē shuǐjiǎo shì zhūròu de.','These dumplings are pork.',''],
+      ['r16','restaurant','A1','n.','chicken','雞肉','ㄐㄧ ㄖㄡˋ','jīròu','我喜歡吃烤雞肉。','Wǒ xǐhuān chī kǎo jīròu.','I like eating roast chicken.',''],
+      ['r17','restaurant','A1','adj.','iced / cold','冰的','ㄅㄧㄥ ㄉㄜ˙','bīngde','這杯紅茶我要冰的。','Zhè bēi hóngchá wǒ yào bīngde.','I want this black tea iced.',''],
+      ['r18','restaurant','A1','adj.','hot','熱的','ㄖㄜˋ ㄉㄜ˙','rède','請問有熱的拿鐵嗎？','Qǐngwèn yǒu rède nátiě ma?','Do you have hot lattes?','火'],
+      ['r19','restaurant','A1','n.','tea','茶','ㄔㄚˊ','chá','台灣的高山茶很好喝。','Táiwān de gāoshānchá hěn hǎohē.','Taiwanese high-mountain tea tastes great.','艹'],
+      ['r20','restaurant','A2','n.','tissue / napkin','衛生紙','ㄨㄟˋ ㄕㄥ ㄓˇ','wèishēngzhǐ','請問可以給我衛生紙嗎？','Qǐngwèn kěyǐ gěi wǒ wèishēngzhǐ ma?','Could you give me some tissues please?','糸'],
+
+      // 5. Supermarket & Kitchen Cooking (20)
+      ['k01','kitchen','A1','n.','supermarket','超市','ㄔㄠ ㄕˋ','chāoshì','下班後我要去超市買菜。','Xiàbān hòu wǒ yào qù chāoshì mǎicài.','I’m going to the supermarket after work.',''],
+      ['k02','kitchen','A2','n.','shopping bag','購物袋','ㄍㄡˋ ㄨˋ ㄉㄞˋ','gòuwùdài','我有自己帶購物袋。','Wǒ yǒu zìjǐ dài gòuwùdài.','I brought my own shopping bag.','貝'],
+      ['k03','kitchen','A2','n.','receipt (Taiwan)','發票','ㄈㄚ ㄆㄧㄠˋ','fāpiào','請問發票要存載具嗎？','Qǐngwèn fāpiào yào cún zàijù ma?','Would you like to save the receipt to your barcode?',''],
+      ['k04','kitchen','A1','n.','fruit','水果','ㄕㄨㄟˇ ㄍㄨㄛˇ','shuǐguǒ','台灣的水果又甜又便宜。','Táiwān de shuǐguǒ yòu tián yòu piányí.','Taiwan’s fruit is both sweet and cheap.','木'],
+      ['k05','kitchen','A1','n.','vegetables','蔬菜','ㄕㄨ ㄘㄞˋ','shūcài','每天都要吃蔬菜。','Měitiān dōu yào chī shūcài.','You should eat vegetables every day.','艹'],
+      ['k06','kitchen','A1','n.','apple','蘋果','ㄆㄧㄥˊ ㄍㄨㄛˇ','píngguǒ','我買了三個蘋果。','Wǒ mǎi le sān gè píngguǒ.','I bought three apples.','艹'],
+      ['k07','kitchen','A1','n.','banana','香蕉','ㄒㄧㄤ ㄐㄧㄠ','xiāngjiāo','運動前吃一根香蕉。','Yùndòng qián chī yī gēn xiāngjiāo.','Eat a banana before exercising.','艹'],
+      ['k08','kitchen','A2','n.','garlic','大蒜','ㄉㄚˋ ㄙㄨㄢˋ','dàsuàn','炒青菜一定要加大蒜。','Chǎo qīngcài yīdìng yào jiā dàsuàn.','Stir-fried greens definitely need garlic.','艹'],
+      ['k09','kitchen','A2','n.','onion','洋蔥','ㄧㄤˊ ㄘㄨㄥ','yángcōng','切洋蔥的時候會流淚。','Qiē yángcōng de shíhòu huì liúlèi.','Cutting onions makes you tear up.','艹'],
+      ['k10','kitchen','A2','n.','cooking oil','油','ㄧㄡˊ','yóu','鍋子裡放一點油。','Guōzi lǐ fàng yīdiǎn yóu.','Put a little oil in the pan.','氵'],
+      ['k11','kitchen','A2','n.','salt','鹽','ㄧㄢˊ','yán','這道湯需要再加一點鹽。','Zhè dào tāng xūyào zài jiā yīdiǎn yán.','This soup needs a little more salt.','皿'],
+      ['k12','kitchen','A1','n.','bowl','碗','ㄨㄢˇ','wǎn','請幫我拿兩個碗。','Qǐng bāng wǒ ná liǎng gè wǎn.','Please grab two bowls for me.','石'],
+      ['k13','kitchen','A1','n.','knife','刀子','ㄉㄠ ㄗ˙','dāozi','這把刀子很鋒利，小心用。','Zhè bǎ dāozi hěn fēnglì, xiǎoxīn yòng.','This knife is very sharp, use it carefully.','刂'],
+      ['k14','kitchen','A1','n.','chopsticks','筷子','ㄎㄨㄞˋ ㄗ˙','kuàizi','你會用筷子嗎？','Nǐ huì yòng kuàizi ma?','Do you know how to use chopsticks?','竹'],
+      ['k15','kitchen','A1','n.','spoon','湯匙','ㄊㄤ ㄔˊ','tāngchí','喝湯需要一支湯匙。','Hē tāng xūyào yī zhī tāngchí.','You need a spoon to drink soup.','氵'],
+      ['k16','kitchen','A1','n.','plate','盤子','ㄆㄢˊ ㄗ˙','pánzi','把菜放到盤子裡。','Bǎ cài fàng dào pánzi lǐ.','Put the dish onto the plate.','皿'],
+      ['k17','kitchen','A2','n.','pot / pan','鍋子','ㄍㄨㄛ ㄗ˙','guōzi','我買了一個新的不沾鍋子。','Wǒ mǎi le yī gè xīn de bùzhān guōzi.','I bought a new non-stick pan.','金'],
+      ['k18','kitchen','A1','v.','cut / slice','切','ㄑㄧㄝ','qiē','我來切水果。','Wǒ lái qiē shuǐguǒ.','I’ll cut the fruit.','刂'],
+      ['k19','kitchen','A1','v.','wash','洗','ㄒㄧˇ','xǐ','煮飯前要先把菜洗乾淨。','Zhǔfàn qián yào xiān bǎ cài xǐ gānjìng.','Wash the vegetables clean before cooking.','氵'],
+      ['k20','kitchen','A1','v.','cook / boil','煮','ㄓㄨˇ','zhǔ','今晚我在家自己煮晚餐。','Jīnwǎn wǒ zàijiā zìjǐ zhǔ wǎncān.','Tonight I’m cooking dinner myself at home.','火'],
+
+      // 6. Climbing Gym & Exercise (20)
+      ['g01','climbing','A2','v./n.','rock climbing','攀岩','ㄆㄢ ㄧㄢˊ','pānyán','我每個星期去攀岩兩次。','Wǒ měi gè xīngqí qù pānyán liǎng cì.','I go rock climbing twice a week.','山'],
+      ['g02','climbing','A2','n.','climbing gym','攀岩館','ㄆㄢ ㄧㄢˊ ㄍㄨㄢˇ','pānyánguǎn','台北有很多好玩的攀岩館。','Táiběi yǒu hěn duō hǎowán de pānyánguǎn.','Taipei has many fun climbing gyms.','山'],
+      ['g03','climbing','A2','n./v.','bouldering','抱石','ㄅㄠˋ ㄕˊ','bàoshí','抱石不需要綁繩子。','Bàoshí bù xūyào bǎng shéngzi.','Bouldering doesn’t require tying into a rope.','扌'],
+      ['g04','climbing','A2','n.','rope','繩子','ㄕㄥˊ ㄗ˙','shéngzi','上攀之前要檢查繩子。','Shàngpān zhīqián yào jiǎnchá shéngzi.','Check the rope before top-rope climbing.','糸'],
+      ['g05','climbing','A2','n.','climbing shoes','岩鞋','ㄧㄢˊ ㄒㄧㄝˊ','yánxié','可以在櫃檯租岩鞋。','Kěyǐ zài guìtái zū yánxié.','You can rent climbing shoes at the counter.','山'],
+      ['g06','climbing','A2','n.','climbing chalk','止滑粉','ㄓˇ ㄏㄨㄚˊ ㄈㄣˇ','zhǐhuáfěn','手流汗了，沾一點止滑粉。','Shǒu liúhàn le, zhān yīdiǎn zhǐhuáfěn.','My hands are sweaty, let me use some chalk.','氵'],
+      ['g07','climbing','A2','n.','wall','牆壁','ㄑㄧㄤˊ ㄅㄧˋ','qiángbì','這面牆壁的角度很斜。','Zhè miàn qiángbì de jiǎodù hěn xié.','The angle of this wall is very steep.','土'],
+      ['g08','climbing','A2','n.','route','路線','ㄌㄨˋ ㄒㄧㄢˋ','lùxiàn','這條綠色路線很有趣。','Zhè tiáo lǜsè lùxiàn hěn yǒuqù.','This green route is really interesting.','足'],
+      ['g09','climbing','A1','n.','finger','手指','ㄕㄡˇ ㄓˇ','shǒuzhǐ','攀岩很需要手指的力量。','Pānyán hěn xūyào shǒuzhǐ de lìliàng.','Climbing really needs finger strength.','扌'],
+      ['g10','climbing','A1','n.','foot','腳','ㄐㄧㄠˇ','jiǎo','腳要踩穩岩石點。','Jiǎo yào cǎiwěn yánshídiǎn.','Keep your foot steady on the foothold.','月'],
+      ['g11','climbing','A2','n.','muscle','肌肉','ㄐㄧ ㄖㄡˋ','jīròu','運動可以增加肌肉。','Yùndòng kěyǐ zēngjiā jīròu.','Exercise can build muscle.','月'],
+      ['g12','climbing','A2','v.','stretch','拉筋','ㄌㄚ ㄐㄧㄣ','lājīn','運動完一定要拉筋。','Yùndòng wán yīdìng yào lājīn.','Be sure to stretch after exercising.','扌'],
+      ['g13','climbing','A2','v.','warm up','暖身','ㄋㄨㄢˇ ㄕㄣ','nuǎnshēn','攀岩前要先暖身十分鐘。','Pānyán qián yào xiān nuǎnshēn shí fēnzhōng.','Warm up for 10 minutes before climbing.','日'],
+      ['g14','climbing','A2','v.','sweat','流汗','ㄌㄧㄡˊ ㄏㄢˋ','liúhàn','爬了三條路線就流汗了。','Pá le sān tiáo lùxiàn jiù liúhàn le.','I’m already sweating after three routes.','氵'],
+      ['g15','climbing','A2','adj.','strong','強壯','ㄑㄧㄤˊ ㄓㄨㄤˋ','qiángzhuàng','他的手臂非常強壯。','Tā de shǒubì fēicháng qiángzhuàng.','His arms are very strong.',''],
+      ['g16','climbing','A2','n.','water bottle','水壺','ㄕㄨㄟˇ ㄏㄨˊ','shuǐhú','記得帶水壺去岩館。','Jìdé dài shuǐhú qù yánguǎn.','Remember to bring your water bottle to the gym.',''],
+      ['g17','climbing','A1','v.','run / jog','跑步','ㄆㄠˇ ㄅㄨˋ','pǎobù','我喜歡在河濱公園跑步。','Wǒ xǐhuān zài hébīn gōngyuán pǎobù.','I like jogging at the riverside park.','足'],
+      ['g18','climbing','A1','v./n.','exercise','運動','ㄩㄣˋ ㄉㄨㄥˋ','yùndòng','你平常做什麼運動？','Nǐ píngcháng zuò shénme yùndòng?','What exercise do you usually do?','辶'],
+      ['g19','climbing','A1','v.','jump','跳','ㄊㄧㄠˋ','tiào','這個動態點要跳過去抓。','Zhège dòngtàidiǎn yào tiào guòqù zhuā.','You have to jump to grab this dyno hold.','足'],
+      ['g20','climbing','A2','adj.','sore (muscles)','痠痛','ㄙㄨㄢ ㄊㄨㄥˋ','suāntòng','昨天爬太久，今天手臂很痠痛。','Zuótiān pá tài jiǔ, jīntiān shǒubì hěn suāntòng.','Climbed too long yesterday, my arms are sore today.','疒'],
+
+      // 7. Evening & Bedtime (20)
+      ['e01','evening','A1','v.','go home','回家','ㄏㄨㄟˊ ㄐㄧㄚ','huíjiā','太晚了，我該回家了。','Tài wǎn le, wǒ gāi huíjiā le.','It’s too late, I should go home.','宀'],
+      ['e02','evening','A1','v.','shower / bathe','洗澡','ㄒㄧˇ ㄗㄠˇ','xǐzǎo','我回家後第一件事就是洗澡。','Wǒ huíjiā hòu dìyī jiàn shì jiùshì xǐzǎo.','The first thing I do when I get home is shower.','氵'],
+      ['e03','evening','A2','n.','shampoo','洗髮精','ㄒㄧˇ ㄈㄚˇ ㄐㄧㄥ','xǐfǎjīng','洗髮精快用完了。','Xǐfǎjīng kuài yòngwán le.','The shampoo is almost out.','氵'],
+      ['e04','evening','A2','n.','soap','肥皂','ㄈㄟˊ ㄗㄠˋ','féizào','用肥皂洗手比較乾淨。','Yòng féizào xǐshǒu bǐjiào gānjìng.','Washing hands with soap is cleaner.','月'],
+      ['e05','evening','A2','n.','pajamas','睡衣','ㄕㄨㄟˋ ㄧ','shuìyī','洗完澡就換上睡衣。','Xǐwánzǎo jiù huànshàng shuìyī.','Put on pajamas after showering.','目'],
+      ['e06','evening','A1','n.','sofa','沙發','ㄕㄚ ㄈㄚ','shāfā','我躺在沙發上休息。','Wǒ tǎng zài shāfā shàng xiūxí.','I lie on the sofa to rest.','氵'],
+      ['e07','evening','A1','n.','TV','電視','ㄉㄧㄢˋ ㄕˋ','diànshì','我晚上偶爾看電視。','Wǒ wǎnshang ǒu’ěr kàn diànshì.','I occasionally watch TV at night.','雨'],
+      ['e08','evening','A1','n.','book','書','ㄕㄨ','shū','睡前我看一點書。','Shuìqián wǒ kàn yīdiǎn shū.','I read a little before bed.',''],
+      ['e09','evening','A1','n.','smartphone','手機','ㄕㄡˇ ㄐㄧ','shǒujī','睡覺前不要滑太久手機。','Shuìjiào qián bùyào huá tài jiǔ shǒujī.','Don’t scroll on your phone too long before bed.','木'],
+      ['e10','evening','A2','n.','charger','充電器','ㄔㄨㄥ ㄉㄧㄢˋ ㄑㄧˋ','chōngdiànqì','我的手機充電器在哪裡？','Wǒ de shǒujī chōngdiànqì zài nǎlǐ?','Where is my phone charger?','雨'],
+      ['e11','evening','A1','n.','air conditioner','冷氣','ㄌㄥˇ ㄑㄧˋ','lěngqì','台北夏天一定要開冷氣。','Táiběi xiàtiān yīdìng yào kāi lěngqì.','In Taipei summers you definitely need the AC.',''],
+      ['e12','evening','A2','n.','electric fan','電風扇','ㄉㄧㄢˋ ㄈㄥ ㄕㄢˋ','diànfēngshàn','開電風扇配冷氣比較省電。','Kāi diànfēngshàn pèi lěngqì bǐjiào shěngdiàn.','Using a fan with AC saves electricity.','雨'],
+      ['e13','evening','A1','n.','light / lamp','燈','ㄉㄥ','dēng','房間太暗了，開燈吧。','Fángjiān tài àn le, kāidēng ba.','The room is too dark, turn on the light.','火'],
+      ['e14','evening','A1','v.','turn off / close','關','ㄍㄨㄢ','guān','睡覺前記得關燈。','Shuìjiào qián jìdé guāndēng.','Remember to turn off the light before sleeping.','門'],
+      ['e15','evening','A1','n.','bed','床','ㄔㄨㄤˊ','chuáng','這張床很軟很舒服。','Zhè zhāng chuáng hěn ruǎn hěn shūfú.','This bed is very soft and comfortable.',''],
+      ['e16','evening','A2','n.','pillow','枕頭','ㄓㄣˇ ㄊㄡˊ','zhěntóu','我喜歡高一點的枕頭。','Wǒ xǐhuān gāo yīdiǎn de zhěntóu.','I like a slightly higher pillow.','木'],
+      ['e17','evening','A2','n.','blanket / quilt','棉被','ㄇㄧㄢˊ ㄅㄟˋ','miánbèi','晚上變冷了，蓋好棉被。','Wǎnshang biàn lěng le, gàihǎo miánbèi.','It got cold tonight, cover up with the blanket.','衤'],
+      ['e18','evening','A1','adj.','sleepy','想睡','ㄒㄧㄤˇ ㄕㄨㄟˋ','xiǎngshuì','已經十一點了，我好想睡。','Yǐjīng shíyī diǎn le, wǒ hǎo xiǎngshuì.','It’s already 11, I’m so sleepy.','目'],
+      ['e19','evening','A1','v.','sleep','睡覺','ㄕㄨㄟˋ ㄐㄧㄠˋ','shuìjiào','晚安，我要去睡覺了。','Wǎn’ān, wǒ yào qù shuìjiào le.','Good night, I’m going to sleep now.','目'],
+      ['e20','evening','A2','n.','alarm clock','鬧鐘','ㄋㄠˋ ㄓㄨㄥ','nàozhōng','我設了明天七點的鬧鐘。','Wǒ shè le míngtiān qī diǎn de nàozhōng.','I set an alarm for 7 AM tomorrow.','金'],
+
+      // 8. Home, Apartment & Chores (20)
+      ['h01','home','A1','n.','room','房間','ㄈㄤˊ ㄐㄧㄢ','fángjiān','我的房間有很大的窗戶。','Wǒ de fángjiān yǒu hěn dà de chuānghù.','My room has a big window.','門'],
+      ['h02','home','A1','n.','living room','客廳','ㄎㄜˋ ㄊㄧㄥ','kètīng','我們在客廳聊天。','Wǒmen zài kètīng liáotiān.','We are chatting in the living room.','宀'],
+      ['h03','home','A1','n.','kitchen','廚房','ㄔㄨˊ ㄈㄤˊ','chúfáng','廚房裡有很多調味料。','Chúfáng lǐ yǒu hěn duō tiáowèiliào.','There are many seasonings in the kitchen.',''],
+      ['h04','home','A1','n.','bathroom','浴室','ㄩˋ ㄕˋ','yùshì','浴室的地板有點滑。','Yùshì de dìbǎn yǒudiǎn huá.','The bathroom floor is a bit slippery.','氵'],
+      ['h05','home','A2','n.','balcony','陽台','ㄧㄤˊ ㄊㄞˊ','yángtái','我把衣服晾在陽台。','Wǒ bǎ yīfú liàng zài yángtái.','I hang the clothes on the balcony.',''],
+      ['h06','home','A1','n.','door','門','ㄇㄣˊ','mén','出門的時候記得鎖門。','Chūmén de shíhòu jìdé suǒmén.','Remember to lock the door when leaving.','門'],
+      ['h07','home','A1','n.','key','鑰匙','ㄧㄠˋ ㄕ˙','yàoshi','糟了，我忘記帶鑰匙了！','Zāo le, wǒ wàngjì dài yàoshi le!','Oh no, I forgot to bring my keys!','金'],
+      ['h08','home','A1','n.','window','窗戶','ㄔㄨㄤ ㄏㄨˋ','chuānghù','打開窗戶讓空氣流通。','Dǎkāi chuānghù ràng kōngqì liútōng.','Open the window to let the air circulate.',''],
+      ['h09','home','A1','n.','table','桌子','ㄓㄨㄛ ㄗ˙','zhuōzi','把東西放在桌子上。','Bǎ dōngxī fàng zài zhuōzi shàng.','Put the things on the table.','木'],
+      ['h10','home','A1','n.','refrigerator','冰箱','ㄅㄧㄥ ㄒㄧㄤ','bīngxiāng','牛奶在冰箱裡面。','Niúnǎi zài bīngxiāng lǐmiàn.','The milk is inside the refrigerator.','竹'],
+      ['h11','home','A2','n.','washing machine','洗衣機','ㄒㄧˇ ㄧ ㄐㄧ','xǐyījī','這台洗衣機很安靜。','Zhè tái xǐyījī hěn ānjìng.','This washing machine is very quiet.','氵'],
+      ['h12','home','A2','n.','trash / garbage','垃圾','ㄌㄜˋ ㄙㄜˋ','lèsè','晚上七點要出門倒垃圾。','Wǎnshang qī diǎn yào chūmén dào lèsè.','Need to take out the trash at 7 PM.','土'],
+      ['h13','home','A2','v./n.','recycle','回收','ㄏㄨㄟˊ ㄕㄡ','huíshōu','塑膠瓶要分類回收。','Sùjiāopíng yào fēnlèi huíshōu.','Plastic bottles need to be sorted for recycling.',''],
+      ['h14','home','A2','v.','clean / sweep','打掃','ㄉㄚˇ ㄙㄠˇ','dǎsǎo','週末我會打掃房間。','Zhōumò wǒ huì dǎsǎo fángjiān.','I clean my room on weekends.','扌'],
+      ['h15','home','A1','v.','do laundry','洗衣服','ㄒㄧˇ ㄧ ㄈㄨˊ','xǐ yīfú','今天天氣好，適合洗衣服。','Jīntiān tiānqì hǎo, shìhé xǐ yīfú.','The weather is nice today, good for doing laundry.','氵'],
+      ['h16','home','A2','n.','rent','房租','ㄈㄤˊ ㄗㄨ','fángzū','每個月五號要繳房租。','Měi gè yuè wǔ hào yào jiǎo fángzū.','Rent is due on the 5th of every month.',''],
+      ['h17','home','A1','n.','electricity','電','ㄉㄧㄢˋ','diàn','這裡的房租包含水電嗎？','Zhèlǐ de fángzū bāohán shuǐdiàn ma?','Does the rent here include water and electricity?','雨'],
+      ['h18','home','A1','n.','water','水','ㄕㄨㄟˇ','shuǐ','多喝水對身體很好。','Duō hēshuǐ duì shēntǐ hěn hǎo.','Drinking plenty of water is good for your health.',''],
+      ['h19','home','A2','v./n.','lock','鎖','ㄙㄨㄛˇ','suǒ','大門已經鎖好了。','Dàmén yǐjīng suǒhǎo le.','The front door is already locked.','金'],
+      ['h20','home','A2','n.','neighbor','鄰居','ㄌㄧㄣˊ ㄐㄩ','línjū','我的鄰居人都很好。','Wǒ de línjū rén dōu hěn hǎo.','My neighbors are all very nice.',''],
+
+      // 9. Convenience Store, Shopping & Money (20)
+      ['s01','shopping','A1','n.','convenience store','便利商店','ㄅㄧㄢˋ ㄌㄧˋ ㄕㄤ ㄉㄧㄢˋ','biànlì shāngdiàn','台灣的便利商店什麼都有。','Táiwān de biànlì shāngdiàn shénme dōu yǒu.','Taiwan’s convenience stores have everything.','亻'],
+      ['s02','shopping','A1','v.','buy','買','ㄇㄞˇ','mǎi','我想買一瓶水。','Wǒ xiǎng mǎi yī píng shuǐ.','I want to buy a bottle of water.','貝'],
+      ['s03','shopping','A1','v.','sell','賣','ㄇㄞˋ','mài','這家店有賣雨傘嗎？','Zhè jiā diàn yǒu mài yǔsǎn ma?','Does this store sell umbrellas?','貝'],
+      ['s04','shopping','A1','n.','money','錢','ㄑㄧㄢˊ','qián','請問這個多少錢？','Qǐngwèn zhège duōshǎo qián?','Excuse me, how much is this?','金'],
+      ['s05','shopping','A2','n.','price','價錢','ㄐㄧㄚˋ ㄑㄧㄢˊ','jiàqián','這個價錢很合理。','Zhège jiàqián hěn hélǐ.','This price is very reasonable.','亻'],
+      ['s06','shopping','A1','adj.','expensive','貴','ㄍㄨㄟˋ','guì','這件外套有點貴。','Zhè jiàn wàitào yǒudiǎn guì.','This jacket is a bit expensive.','貝'],
+      ['s07','shopping','A1','adj.','cheap','便宜','ㄆㄧㄢˊ ㄧˊ','piányí','這家店的東西很便宜。','Zhè jiā diàn de dōngxī hěn piányí.','Things at this store are very cheap.','亻'],
+      ['s08','shopping','A2','v.','discount / on sale','打折','ㄉㄚˇ ㄓㄜˊ','dǎzhé','今天咖啡買一送一，有打折。','Jīntiān kāfēi mǎiyīsòngyī, yǒu dǎzhé.','Coffee is buy-one-get-one today, on sale.','扌'],
+      ['s09','shopping','A2','n.','credit card','信用卡','ㄒㄧㄣˋ ㄩㄥˋ ㄎㄚˇ','xìnyòngkǎ','請問可以刷信用卡嗎？','Qǐngwèn kěyǐ shuā xìnyòngkǎ ma?','Can I pay by credit card?',''],
+      ['s10','shopping','A2','n.','cash','現金','ㄒㄧㄢˋ ㄐㄧㄣ','xiànjīn','夜市大多只收現金。','Yèshì dàduō zhǐ shōu xiànjīn.','Night markets mostly only accept cash.','金'],
+      ['s11','shopping','A2','n.','coins / change','零錢','ㄌㄧㄥˊ ㄑㄧㄢˊ','língqián','不好意思，我沒有零錢。','Bùhǎoyìsi, wǒ méiyǒu língqián.','Sorry, I don’t have any small change.','雨'],
+      ['s12','shopping','A2','n.','parcel / package','包裹','ㄅㄠ ㄍㄨㄛˇ','bāoguǒ','我的包裹已經到超商了。','Wǒ de bāoguǒ yǐjīng dào chāoshāng le.','My package has arrived at the convenience store.',''],
+      ['s13','shopping','A2','v.','pick up a parcel','領貨','ㄌㄧㄥˇ ㄏㄨㄛˋ','lǐnghuò','不好意思，我要領貨。','Bùhǎoyìsi, wǒ yào lǐnghuò.','Excuse me, I’m here to pick up a package.','頁'],
+      ['s14','shopping','A1','n.','bank','銀行','ㄧㄣˊ ㄏㄤˊ','yínháng','我要去銀行換錢。','Wǒ yào qù yínháng huànqián.','I need to go to the bank to exchange money.','金'],
+      ['s15','shopping','A2','n.','size','尺寸','ㄔˇ ㄘㄨㄣˋ','chǐcùn','請問這件有大一點的尺寸嗎？','Qǐngwèn zhè jiàn yǒu dà yīdiǎn de chǐcùn ma?','Do you have this in a larger size?',''],
+      ['s16','shopping','A2','v.','try on','試穿','ㄕˋ ㄔㄨㄢ','shìchuān','請問可以試穿嗎？','Qǐngwèn kěyǐ shìchuān ma?','May I try this on?','訁'],
+      ['s17','shopping','A2','n.','clothing store','服飾店','ㄈㄨˊ ㄕˋ ㄉㄧㄢˋ','fúshìdiàn','東區有很多服飾店。','Dōngqū yǒu hěn duō fúshìdiàn.','There are many clothing stores in the East District.','月'],
+      ['s18','shopping','A1','n.','bag / backpack','包包','ㄅㄠ ㄅㄠ','bāobāo','我的錢包在包包裡。','Wǒ de qiánbāo zài bāobāo lǐ.','My wallet is inside my bag.',''],
+      ['s19','shopping','A1','n.','gift / present','禮物','ㄌㄧˇ ㄨˋ','lǐwù','這是送給你的生日禮物。','Zhè shì sònggěi nǐ de shēngrì lǐwù.','This is a birthday gift for you.',''],
+      ['s20','shopping','A2','v.','swipe card','刷卡','ㄕㄨㄚ ㄎㄚˇ','shuākǎ','這裡可以刷卡，也可以用行動支付。','Zhèlǐ kěyǐ shuākǎ, yě kěyǐ yòng xíngdòng zhīfù.','You can swipe a card or use mobile pay here.','刂'],
+
+      // 10. Weather, Time & Calendar (20)
+      ['t01','weather','A1','n.','today','今天','ㄐㄧㄣ ㄊㄧㄢ','jīntiān','今天是星期一。','Jīntiān shì xīngqíyī.','Today is Monday.',''],
+      ['t02','weather','A1','n.','tomorrow','明天','ㄇㄧㄥˊ ㄊㄧㄢ','míngtiān','明天見！','Míngtiān jiàn!','See you tomorrow!','日'],
+      ['t03','weather','A1','n.','yesterday','昨天','ㄗㄨㄛˊ ㄊㄧㄢ','zuótiān','昨天晚上我去看電影。','Zuótiān wǎnshang wǒ qù kàn diànyǐng.','I went to watch a movie last night.','日'],
+      ['t04','weather','A1','n.','afternoon','下午','ㄒㄧㄚˋ ㄨˇ','xiàwǔ','我們下午三點開會。','Wǒmen xiàwǔ sān diǎn kāihuì.','We have a meeting at 3 PM.',''],
+      ['t05','weather','A1','n.','evening / night','晚上','ㄨㄢˇ ㄕㄤˋ','wǎnshang','晚上你有空嗎？','Wǎnshang nǐ yǒukòng ma?','Are you free tonight?','日'],
+      ['t06','weather','A1','n.','weekend','週末','ㄓㄡ ㄇㄛˋ','zhōumò','週末你想去哪裡玩？','Zhōumò nǐ xiǎng qù nǎlǐ wán?','Where do you want to go this weekend?',''],
+      ['t07','weather','A1','n.','week','星期','ㄒㄧㄥ ㄑㄧˊ','xīngqí','一個星期有七天。','Yī gè xīngqí yǒu qī tiān.','There are seven days in a week.','日'],
+      ['t08','weather','A1','n.','month','月','ㄩㄝˋ','yuè','下個月我要去旅行。','Xià gè yuè wǒ yào qù lǚxíng.','I’m going traveling next month.',''],
+      ['t09','weather','A1','n.','hour','小時','ㄒㄧㄠˇ ㄕˊ','xiǎoshí','我每天運動一個小時。','Wǒ měitiān yùndòng yī gè xiǎoshí.','I exercise for one hour every day.','日'],
+      ['t10','weather','A1','n.','minute','分鐘','ㄈㄣ ㄓㄨㄥ','fēnzhōng','公車再五分鐘就到了。','Gōngchē zài wǔ fēnzhōng jiù dào le.','The bus will arrive in 5 minutes.','金'],
+      ['t11','weather','A1','n.','weather','天氣','ㄊㄧㄢ ㄑㄧˋ','tiānqì','今天天氣怎麼樣？','Jīntiān tiānqì zěnmeyàng?','How is the weather today?',''],
+      ['t12','weather','A1','v.','rain','下雨','ㄒㄧㄚˋ ㄩˇ','xiàyǔ','台北冬天常常下雨。','Táiběi dōngtiān chángcháng xiàyǔ.','It often rains in Taipei during winter.','雨'],
+      ['t13','weather','A1','n.','umbrella','雨傘','ㄩˇ ㄙㄢˇ','yǔsǎn','出門記得帶雨傘。','Chūmén jìdé dài yǔsǎn.','Remember to bring an umbrella when going out.','雨'],
+      ['t14','weather','A2','n.','typhoon','颱風','ㄊㄞˊ ㄈㄥ','táifēng','聽說下週會有颱風。','Tīngshuō xiàzhōu huì yǒu táifēng.','I heard there will be a typhoon next week.',''],
+      ['t15','weather','A1','adj.','hot','熱','ㄖㄜˋ','rè','今天好熱，想吃冰。','Jīntiān hǎo rè, xiǎng chī bīng.','It’s so hot today, I want shaved ice.','火'],
+      ['t16','weather','A1','adj.','cold','冷','ㄌㄥˇ','lěng','寒流來了，外面很冷。','Hánliú lái le, wàimiàn hěn lěng.','A cold front arrived, it’s very cold outside.',''],
+      ['t17','weather','A2','adj.','humid','潮濕','ㄔㄠˊ ㄕ','cháoshī','台北的天氣比較潮濕。','Táiběi de tiānqì bǐjiào cháoshī.','Taipei’s weather is relatively humid.','氵'],
+      ['t18','weather','A1','n.','wind','風','ㄈㄥ','fēng','今天的風很大。','Jīntiān de fēng hěn dà.','It’s very windy today.',''],
+      ['t19','weather','A2','n.','sunny day','晴天','ㄑㄧㄥˊ ㄊㄧㄢ','qíngtiān','我最喜歡晴天去爬山。','Wǒ zuì xǐhuān qíngtiān qù páshān.','I love going hiking on sunny days.','日'],
+      ['t20','weather','A2','n.','temperature','溫度','ㄨㄣ ㄉㄨˋ','wēndù','今天溫度大概二十五度。','Jīntiān wēndù dàgài èrshíwǔ dù.','Today’s temperature is around 25 degrees.','氵'],
+
+      // 11. Health, Pharmacy & Body (20)
+      ['b01','health','A1','n.','hospital','醫院','ㄧ ㄩㄢˋ','yīyuàn','生重病要去大醫院。','Shēng zhòngbìng yào qù dàyīyuàn.','Go to a major hospital for serious illness.',''],
+      ['b02','health','A2','n.','clinic','診所','ㄓㄣˇ ㄙㄨㄛˇ','zhěnsuǒ','感冒去附近的診所看就好。','Gǎnmào qù fùjìn de zhěnsuǒ kàn jiù hǎo.','Just visit a nearby clinic for a cold.','訁'],
+      ['b03','health','A2','n.','pharmacy','藥局','ㄧㄠˋ ㄐㄩˊ','yàojú','我去藥局買止痛藥。','Wǒ qù yàojú mǎi zhǐtòngyào.','I’m going to the pharmacy to buy painkillers.','艹'],
+      ['b04','health','A1','n.','doctor','醫生','ㄧ ㄕㄥ','yīshēng','醫生說我要多休息。','Yīshēng shuō wǒ yào duō xiūxí.','The doctor said I need to rest more.',''],
+      ['b05','health','A2','n.','dentist','牙醫','ㄧㄚˊ ㄧ','yáyī','我每半年去看一次牙醫。','Wǒ měi bànnián qù kàn yī cì yáyī.','I visit the dentist every six months.',''],
+      ['b06','health','A1','n.','medicine','藥','ㄧㄠˋ','yào','記得飯後吃藥。','Jìdé fànhòu chīyào.','Remember to take your medicine after meals.','艹'],
+      ['b07','health','A1','v.','get sick','生病','ㄕㄥ ㄅㄧㄥˋ','shēngbìng','我今天生病，請假在家休息。','Wǒ jīntiān shēngbìng, qǐngjià zàijiā xiūxí.','I’m sick today, taking leave to rest at home.','疒'],
+      ['b08','health','A2','v.','have a fever','發燒','ㄈㄚ ㄕㄠ','fāshāo','他好像有點發燒。','Tā hǎoxiàng yǒudiǎn fāshāo.','He seems to have a bit of a fever.','火'],
+      ['b09','health','A1','v./n.','headache','頭痛','ㄊㄡˊ ㄊㄨㄥˋ','tóutòng','沒睡飽讓我有點頭痛。','Méi shuìbǎo ràng wǒ yǒudiǎn tóutòng.','Not getting enough sleep gave me a headache.','疒'],
+      ['b10','health','A1','v./n.','stomachache','肚子痛','ㄉㄨˋ ㄗ˙ ㄊㄨㄥˋ','dùzi tòng','我吃壞肚子，現在肚子痛。','Wǒ chīhuài dùzi, xiànzài dùzi tòng.','Something upset my stomach, now it hurts.','月'],
+      ['b11','health','A1','v./n.','catch a cold','感冒','ㄍㄢˇ ㄇㄠˋ','gǎnmào','最近天氣變化大，小心感冒。','Zuìjìn tiānqì biànhuà dà, xiǎoxīn gǎnmào.','Weather’s changing fast lately, don’t catch a cold.','忄'],
+      ['b12','health','A2','v.','cough','咳嗽','ㄎㄜˊ ㄙㄡˋ','késòu','我已經咳嗽三天了。','Wǒ yǐjīng késòu sān tiān le.','I have been coughing for three days.','口'],
+      ['b13','health','A1','adj./v.','hurt / pain','痛','ㄊㄨㄥˋ','tòng','請問你哪裡痛？','Qǐngwèn nǐ nǎlǐ tòng?','Where does it hurt?','疒'],
+      ['b14','health','A2','n.','face mask','口罩','ㄎㄡˇ ㄓㄠˋ','kǒuzhào','感冒的時候要戴口罩。','Gǎnmào de shíhòu yào dài kǒuzhào.','Wear a face mask when you have a cold.','口'],
+      ['b15','health','A2','n.','band-aid','OK繃','OK ㄅㄥ','OK bēng','手指破皮了，貼一個OK繃。','Shǒuzhǐ pòpí le, tiē yī gè OK bēng.','Scraped my finger, put on a band-aid.','糸'],
+      ['b16','health','A1','n.','head','頭','ㄊㄡˊ','tóu','我頭有點暈。','Wǒ tóu yǒudiǎn yūn.','My head feels a bit dizzy.','頁'],
+      ['b17','health','A1','n.','stomach / belly','肚子','ㄉㄨˋ ㄗ˙','dùzi','我肚子好餓！','Wǒ dùzi hǎo è!','I’m so hungry!','月'],
+      ['b18','health','A2','n.','back (body)','背','ㄅㄟˋ','bèi','坐太久背會不舒服。','Zuò tài jiǔ bèi huì bù shūfú.','Sitting too long makes your back uncomfortable.','月'],
+      ['b19','health','A2','n.','knee','膝蓋','ㄒㄧ ㄍㄞˋ','xīgài','跑步的時候要注意保護膝蓋。','Pǎobù de shíhòu yào zhùyì bǎohù xīgài.','Be careful to protect your knees when running.','月'],
+      ['b20','health','A2','n.','elbow','手肘','ㄕㄡˇ ㄓㄡˇ','shǒuzhǒu','攀岩時不小心撞到手肘。','Pānyán shí bùxiǎoxīn zhuàngdào shǒuzhǒu.','Accidentally bumped my elbow while climbing.','月'],
+
+      // 12. Social, Weekend & Leisure (20)
+      ['l01','social','A1','n.','friend','朋友','ㄆㄥˊ ㄧㄡˇ','péngyǒu','我跟朋友約好吃晚餐。','Wǒ gēn péngyǒu yuēhǎo chī wǎncān.','I made plans to have dinner with friends.','月'],
+      ['l02','social','A1','n.','girlfriend','女朋友','ㄋㄩˇ ㄆㄥˊ ㄧㄡˇ','nǚpéngyǒu','我和女朋友週末去宜蘭玩。','Wǒ hé nǚpéngyǒu zhōumò qù Yílán wán.','My girlfriend and I are visiting Yilan this weekend.','女'],
+      ['l03','social','A1','n.','family','家人','ㄐㄧㄚ ㄖㄣˊ','jiārén','我常打電話給家人。','Wǒ cháng dǎdiànhuà gěi jiārén.','I often call my family.','宀'],
+      ['l04','social','A1','v.','chat','聊天','ㄌㄧㄠˊ ㄊㄧㄢ','liáotiān','我們一邊喝咖啡一邊聊天。','Wǒmen yībiān hē kāfēi yībiān liáotiān.','We chat while drinking coffee.',''],
+      ['l05','social','A1','n.','cafe','咖啡廳','ㄎㄚ ㄈㄟ ㄊㄧㄥ','kāfēitīng','這家咖啡廳很安靜，適合看書。','Zhè jiā kāfēitīng hěn ānjìng, shìhé kànshū.','This cafe is quiet and great for reading.','口'],
+      ['l06','social','A1','n.','park','公園','ㄍㄨㄥ ㄩㄢˊ','gōngyuán','大安森林公園很大。','Dà’ān Sēnlín Gōngyuán hěn dà.','Daan Forest Park is huge.',''],
+      ['l07','social','A1','n.','mountain','山','ㄕㄢ','shān','台北附近有很多山可以爬。','Táiběi fùjìn yǒu hěn duō shān kěyǐ pá.','There are many mountains to hike near Taipei.','山'],
+      ['l08','social','A1','n.','beach / seaside','海邊','ㄏㄞˇ ㄅㄧㄢ','hǎibiān','夏天我們去海邊游泳吧。','Xiàtiān wǒmen qù hǎibiān yóuyǒng ba.','Let’s go swimming at the beach in summer.','氵'],
+      ['l09','social','A1','n.','movie','電影','ㄉㄧㄢˋ ㄧㄥˇ','diànyǐng','你最近看了什麼好電影？','Nǐ zuìjìn kàn le shénme hǎo diànyǐng?','What good movies have you watched lately?','雨'],
+      ['l10','social','A1','n.','music','音樂','ㄧㄣ ㄩㄝˋ','yīnyuè','我通勤的時候喜歡聽音樂。','Wǒ tōngqín de shíhòu xǐhuān tīng yīnyuè.','I like listening to music while commuting.',''],
+      ['l11','social','A1','n.','photo','照片','ㄓㄠˋ ㄆㄧㄢˋ','zhàopiàn','這張照片拍得真好看。','Zhè zhāng zhàopiàn pāi de zhēn hǎokàn.','This photo turned out really nicely.','火'],
+      ['l12','social','A1','v./n.','travel','旅行','ㄌㄩˇ ㄒㄧㄥˊ','lǚxíng','我明年想去日本旅行。','Wǒ míngnián xiǎng qù Rìběn lǚxíng.','I want to travel to Japan next year.',''],
+      ['l13','social','A1','n.','hotel','飯店','ㄈㄢˋ ㄉㄧㄢˋ','fàndiàn','我們訂了一間溫泉飯店。','Wǒmen dìng le yī jiān wēnquán fàndiàn.','We booked a hot spring hotel.','飠'],
+      ['l14','social','A1','n.','airport','機場','ㄐㄧ ㄔㄤˇ','jīchǎng','搭機捷去桃園機場很方便。','Dā Jījié qù Táoyuán jīchǎng hěn fāngbiàn.','Taking the Airport MRT to Taoyuan Airport is convenient.','土'],
+      ['l15','social','A2','n.','passport','護照','ㄏㄨˋ ㄓㄠˋ','hùzhào','出國一定要帶護照。','Chūguó yīdìng yào dài hùzhào.','You must bring your passport when going abroad.','訁'],
+      ['l16','social','A2','n.','hot spring','溫泉','ㄨㄣ ㄑㄩㄢˊ','wēnquán','冬天去北投泡溫泉很棒。','Dōngtiān qù Běitóu pào wēnquán hěn bàng.','Soaking in hot springs in Beitou in winter is awesome.','氵'],
+      ['l17','social','A1','n.','night market','夜市','ㄧㄝˋ ㄕˋ','yèshì','饒河夜市有很多小吃。','Ráohé yèshì yǒu hěn duō xiǎochī.','Raohe Night Market has lots of street food.',''],
+      ['l18','social','A1','adj.','happy','開心','ㄎㄞ ㄒㄧㄣ','kāixīn','今天玩得好開心！','Jīntiān wán de hǎo kāixīn!','Had so much fun today!','門'],
+      ['l19','social','A1','adj.','fun','好玩','ㄏㄠˇ ㄨㄢˊ','hǎowán','台灣真的很好玩。','Táiwān zhēnde hěn hǎowán.','Taiwan is really fun.','女'],
+      ['l20','social','A2','n.','outdoors','戶外','ㄏㄨˋ ㄨㄞˋ','hùwài','天氣好的時候我喜歡戶外活動。','Tiānqì hǎo de shíhòu wǒ xǐhuān hùwài huódòng.','I like outdoor activities when the weather is nice.','']
+    ];
+
+    function parseRawCard(t) {
+      return {
+        id: t[0], deckId: t[1], level: t[2], pos: t[3],
+        en: t[4], zh: t[5], zhuyin: t[6], pinyin: t[7],
+        exZh: t[8] || '', exPy: t[9] || '', exEn: t[10] || '',
+        radHint: t[11] || ''
+      };
+    }
+
+    /*************************************************************************
+     * 3. STATE MANAGEMENT & LOCAL STORAGE (SM-2 Spaced Repetition)
+     *************************************************************************/
+    const STORAGE_KEY = 'taipei_anki_v1';
+    const DEFAULT_STATE = {
+      theme: 'light',
+      showZhuyin: true,
+      showPinyin: true,
+      levelFilter: 'ALL', // ALL | A1 | A2
+      progress: {},       // cardId -> { reps, interval, ease, due, state: 'new'|'learning'|'review' }
+      customCards: [],    // user-added cards
+      stats: {
+        totalReviews: 0,
+        todayDate: '',
+        todayCount: 0,
+        streak: 0,
+        lastReviewDate: ''
+      }
+    };
+
+    let state = loadState();
+    let currentTab = 'decks';
+    let studySession = null; // { deckId, title, queue: [], index: 0, revealed: false, reviewedCount: 0 }
+    let browseState = { query: '', deckFilter: 'ALL', levelFilter: 'ALL' };
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          stats: { ...DEFAULT_STATE.stats, ...(parsed.stats || {}) }
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save state', e);
+      }
+    }
+
+    function getAllCards() {
+      return [...RAW_CARDS.map(parseRawCard), ...(state.customCards || [])];
+    }
+
+    function getCardProgress(cardId) {
+      return state.progress[cardId] || { reps: 0, interval: 0, ease: 2.5, due: 0, state: 'new' };
+    }
+
+    // SM-2 Calculation & Preview
+    function computeSM2(prog, quality) {
+      // quality: 1=Again, 2=Hard, 3=Good, 4=Easy
+      let { reps, interval, ease } = prog;
+      const now = Date.now();
+      const DAY = 86400000;
+
+      if (quality === 1) {
+        return {
+          reps: 0,
+          interval: 0,
+          ease: Math.max(1.3, ease - 0.2),
+          due: now + 60 * 1000,
+          state: 'learning',
+          label: '<1m'
+        };
+      }
+
+      let nextInterval;
+      if (reps === 0) {
+        nextInterval = quality === 2 ? 0.5 : quality === 3 ? 1 : 4;
+      } else if (reps === 1) {
+        nextInterval = quality === 2 ? 2 : quality === 3 ? 6 : 8;
+      } else {
+        const mult = quality === 2 ? 1.2 : quality === 3 ? ease : ease * 1.3;
+        nextInterval = Math.max(1, Math.round(interval * mult));
+      }
+
+      let nextEase = ease;
+      if (quality === 2) nextEase = Math.max(1.3, ease - 0.15);
+      if (quality === 4) nextEase = Math.min(3.0, ease + 0.15);
+
+      const label = nextInterval < 1
+        ? `${Math.round(nextInterval * 24)}h`
+        : nextInterval < 30
+          ? `${Math.round(nextInterval)}d`
+          : `${(nextInterval / 30).toFixed(1)}mo`;
+
+      return {
+        reps: reps + 1,
+        interval: nextInterval,
+        ease: Number(nextEase.toFixed(2)),
+        due: now + nextInterval * DAY,
+        state: nextInterval >= 1 ? 'review' : 'learning',
+        label
+      };
+    }
+
+    function recordReviewStat() {
+      const today = getTodayStr();
+      if (state.stats.todayDate !== today) {
+        // Check streak continuity
+        if (state.stats.lastReviewDate) {
+          const last = new Date(state.stats.lastReviewDate);
+          const curr = new Date(today);
+          const diffDays = Math.round((curr - last) / 86400000);
+          if (diffDays === 1) {
+            state.stats.streak += 1;
+          } else if (diffDays > 1) {
+            state.stats.streak = 1;
+          }
+        } else {
+          state.stats.streak = 1;
+        }
+        state.stats.todayDate = today;
+        state.stats.todayCount = 0;
+      }
+      state.stats.todayCount += 1;
+      state.stats.totalReviews += 1;
+      state.stats.lastReviewDate = today;
+    }
+
+    /*************************************************************************
+     * 4. RADICAL MATCHING HELPER
+     *************************************************************************/
+    function findRadicalsForCard(card) {
+      const matches = [];
+      const seen = new Set();
+
+      // 1. Check explicit hint first
+      if (card.radHint && RADICALS[card.radHint]) {
+        const radKey = card.radHint;
+        const radObj = RADICALS[radKey];
+        let matchedChar = '';
+        for (const ch of card.zh) {
+          if (radObj.chars.includes(ch)) { matchedChar = ch; break; }
+        }
+        matches.push({ key: radKey, ...radObj, matchedChar: matchedChar || card.zh[0] });
+        seen.add(radKey);
+      }
+
+      // 2. Scan remaining characters for other high-value radicals (max 2 per card)
+      for (const ch of card.zh) {
+        if (matches.length >= 2) break;
+        for (const [radKey, radObj] of Object.entries(RADICALS)) {
+          if (seen.has(radKey)) continue;
+          if (radObj.chars.includes(ch)) {
+            matches.push({ key: radKey, ...radObj, matchedChar: ch });
+            seen.add(radKey);
+            break;
+          }
+        }
+      }
+      return matches;
+    }
+
+    /*************************************************************************
+     * 5. WEB SPEECH API (zh-TW Taiwanese Mandarin Audio)
+     *************************************************************************/
+    let twVoice = null;
+
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices.length) return;
+      twVoice =
+        voices.find(v => v.lang === 'zh-TW' || v.lang === 'zh_TW') ||
+        voices.find(v => v.lang.toLowerCase().includes('zh-tw')) ||
+        voices.find(v => v.name.toLowerCase().includes('taiwan') || v.name.includes('Meijia')) ||
+        voices.find(v => v.lang.toLowerCase().startsWith('zh')) ||
+        null;
+    }
+
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakTW(text, rate = 1.0, btnEl = null) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Speech synthesis not supported in this browser.');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-TW';
+        utter.rate = rate;
+        if (twVoice) utter.voice = twVoice;
+
+        if (btnEl) {
+          btnEl.classList.add('speaking-active');
+          utter.onend = () => btnEl.classList.remove('speaking-active');
+          utter.onerror = () => btnEl.classList.remove('speaking-active');
+        }
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast('Unable to play audio on this device.');
+      }
+    }
+
+    /*************************************************************************
+     * 6. UI UTILITIES (Toast, Theme, Deck Counts)
+     *************************************************************************/
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function applyTheme() {
+      if (state.theme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+      render();
+    }
+
+    function getDeckStats(deckId) {
+      const all = getAllCards().filter(c =>
+        (deckId === 'ALL' || c.deckId === deckId) &&
+        (state.levelFilter === 'ALL' || c.level === state.levelFilter)
+      );
+      const now = Date.now();
+      let newCount = 0, learningCount = 0, dueCount = 0, masteredCount = 0;
+
+      for (const c of all) {
+        const p = getCardProgress(c.id);
+        if (p.state === 'new') {
+          newCount++;
+        } else if (p.state === 'learning') {
+          learningCount++;
+        } else {
+          if (p.due <= now) dueCount++;
+          if (p.interval >= 6) masteredCount++;
+        }
+      }
+      return { total: all.length, newCount, learningCount, dueCount, masteredCount };
+    }
+
+    /*************************************************************************
+     * 7. RENDERING VIEWS
+     *************************************************************************/
+    function render() {
+      const container = document.getElementById('view-container');
+      const bottomNav = document.getElementById('bottom-nav');
+
+      if (studySession) {
+        bottomNav.classList.add('hidden');
+        renderStudyView(container);
+        return;
+      }
+
+      bottomNav.classList.remove('hidden');
+      updateNavHighlight();
+
+      if (currentTab === 'decks') renderDecksView(container);
+      else if (currentTab === 'browse') renderBrowseView(container);
+      else if (currentTab === 'radicals') renderRadicalsView(container);
+      else if (currentTab === 'stats') renderStatsView(container);
+    }
+
+    function updateNavHighlight() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === currentTab;
+        btn.classList.toggle('text-ios-blue', active);
+        btn.classList.toggle('text-slate-500', !active);
+        btn.classList.toggle('dark:text-slate-400', !active);
+      });
+    }
+
+    /* ---------- VIEW 1: DECKS DASHBOARD ---------- */
+    function renderDecksView(container) {
+      const global = getDeckStats('ALL');
+      const totalDueNow = global.learningCount + global.dueCount;
+      const todayCount = state.stats.todayDate === getTodayStr() ? state.stats.todayCount : 0;
+
+      container.innerHTML = `
+        <header class="px-4 pt-4 pb-3 bg-ios-bg/95 dark:bg-ios-darkBg/95 backdrop-blur-md shrink-0 z-10">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h1 class="text-2xl font-extrabold tracking-tight">Taipei Anki <span class="text-ios-blue font-tc text-xl">台北字卡</span></h1>
+              <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">A1–A2 Taiwanese Mandarin · ${global.total} words</p>
+            </div>
+            <button id="theme-toggle" class="tap-btn w-11 h-11 rounded-full bg-white dark:bg-ios-darkCard shadow-sm border border-slate-200/70 dark:border-slate-800 flex items-center justify-center text-lg" aria-label="Toggle Theme">
+              ${state.theme === 'dark' ? '☀️' : '🌙'}
+            </button>
+          </div>
+
+          <!-- Quick Study Banner -->
+          <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-4 text-white shadow-md mb-3 flex items-center justify-between">
+            <div>
+              <div class="text-xs uppercase tracking-wider font-semibold text-blue-100">Daily Review</div>
+              <div class="text-lg font-bold mt-0.5">${totalDueNow > 0 ? `${totalDueNow} Due Now` : `${global.newCount} New to Learn`}</div>
+              <div class="text-xs text-blue-100 mt-0.5">Today: ${todayCount} reviewed · 🔥 ${state.stats.streak}d streak</div>
+            </div>
+            <button id="quick-study-btn" class="tap-btn bg-white text-blue-700 font-bold text-sm px-4 py-2.5 rounded-xl shadow-sm">
+              Study All
+            </button>
+          </div>
+
+          <!-- Level Filter Pills -->
+          <div class="flex items-center gap-2">
+            ${['ALL', 'A1', 'A2'].map(lvl => `
+              <button data-level="${lvl}" class="level-pill flex-1 py-2 rounded-xl text-xs font-bold transition-all ${
+                state.levelFilter === lvl
+                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm'
+                  : 'bg-white dark:bg-ios-darkCard text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-800'
+              }">
+                ${lvl === 'ALL' ? 'All Levels' : `CEFR ${lvl}`}
+              </button>
+            `).join('')}
+          </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 space-y-2.5">
+          ${DECKS.map(deck => {
+            const st = getDeckStats(deck.id);
+            const pct = st.total ? Math.round(((st.total - st.newCount) / st.total) * 100) : 0;
+            return `
+              <button data-deck="${deck.id}" class="deck-card tap-btn w-full text-left bg-white dark:bg-ios-darkCard rounded-2xl p-3.5 shadow-sm border border-slate-200/60 dark:border-slate-800/80 flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${deck.color} flex items-center justify-center text-2xl shrink-0 shadow-sm">
+                  ${deck.icon}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <h2 class="font-bold text-[15px] truncate">${deck.title}</h2>
+                    <span class="font-tc text-xs text-slate-500 dark:text-slate-400 shrink-0">${deck.zh}</span>
+                  </div>
+                  <!-- Mastery bar -->
+                  <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden my-2">
+                    <div class="h-full bg-ios-blue rounded-full transition-all" style="width: ${pct}%"></div>
+                  </div>
+                  <!-- Anki Status Counts -->
+                  <div class="flex items-center gap-3 text-xs font-bold">
+                    <span class="text-blue-600 dark:text-blue-400">${st.newCount} <span class="font-medium text-slate-400">New</span></span>
+                    <span class="text-orange-500">${st.learningCount} <span class="font-medium text-slate-400">Learn</span></span>
+                    <span class="text-emerald-600 dark:text-emerald-400">${st.dueCount} <span class="font-medium text-slate-400">Due</span></span>
+                  </div>
+                </div>
+                <svg class="w-5 h-5 text-slate-300 dark:text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+            `;
+          }).join('')}
+        </main>
+      `;
+
+      container.querySelector('#theme-toggle').onclick = toggleTheme;
+      container.querySelector('#quick-study-btn').onclick = () => startStudySession('ALL');
+      container.querySelectorAll('.level-pill').forEach(btn => {
+        btn.onclick = () => {
+          state.levelFilter = btn.dataset.level;
+          saveState();
+          render();
+        };
+      });
+      container.querySelectorAll('.deck-card').forEach(btn => {
+        btn.onclick = () => startStudySession(btn.dataset.deck);
+      });
+    }
+
+    /* ---------- STUDY SESSION LOGIC & VIEW ---------- */
+    function startStudySession(deckId) {
+      const now = Date.now();
+      const cards = getAllCards().filter(c =>
+        (deckId === 'ALL' || c.deckId === deckId) &&
+        (state.levelFilter === 'ALL' || c.level === state.levelFilter)
+      );
+
+      // Prioritize: Learning -> Due Review -> New (up to 20 per session)
+      const learning = [], due = [], fresh = [];
+      for (const c of cards) {
+        const p = getCardProgress(c.id);
+        if (p.state === 'learning') learning.push(c);
+        else if (p.state === 'review' && p.due <= now) due.push(c);
+        else if (p.state === 'new') fresh.push(c);
+      }
+
+      let queue = [...learning, ...due, ...fresh.slice(0, 20)];
+      if (queue.length === 0) {
+        // Allow cramming/practicing all cards in deck if nothing is due
+        queue = [...cards].sort(() => Math.random() - 0.5).slice(0, 20);
+        if (queue.length === 0) {
+          showToast('No cards match this filter.');
+          return;
+        }
+        showToast('All caught up! Starting practice review.');
+      }
+
+      const deckObj = DECKS.find(d => d.id === deckId);
+      studySession = {
+        deckId,
+        title: deckObj ? `${deckObj.icon} ${deckObj.title}` : '🔥 All Due Cards',
+        queue,
+        index: 0,
+        revealed: false,
+        reviewedCount: 0
+      };
+      render();
+    }
+
+    function renderStudyView(container) {
+      if (studySession.index >= studySession.queue.length) {
+        container.innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center px-6 text-center">
+            <div class="text-6xl mb-4">🎉</div>
+            <h2 class="text-2xl font-extrabold mb-2">Session Complete!</h2>
+            <p class="text-slate-500 dark:text-slate-400 text-sm mb-6">You reviewed <span class="font-bold text-slate-900 dark:text-white">${studySession.reviewedCount}</span> cards in ${studySession.title}.</p>
+            <button id="finish-session-btn" class="tap-btn w-full max-w-xs bg-ios-blue text-white font-bold py-3.5 rounded-2xl shadow-md">
+              Back to Decks
+            </button>
+          </div>
+        `;
+        container.querySelector('#finish-session-btn').onclick = () => {
+          studySession = null;
+          render();
+        };
+        return;
+      }
+
+      const card = studySession.queue[studySession.index];
+      const prog = getCardProgress(card.id);
+      const radicals = findRadicalsForCard(card);
+      const deckObj = DECKS.find(d => d.id === card.deckId);
+
+      // Compute preview intervals for the 4 Anki buttons
+      const pAgain = computeSM2(prog, 1);
+      const pHard  = computeSM2(prog, 2);
+      const pGood  = computeSM2(prog, 3);
+      const pEasy  = computeSM2(prog, 4);
+
+      container.innerHTML = `
+        <!-- Top Minimal Study Header -->
+        <header class="px-3 pt-3 pb-2 flex items-center justify-between gap-2 shrink-0 border-b border-slate-200/70 dark:border-slate-800/80 bg-white/80 dark:bg-ios-darkCard/80 backdrop-blur-md">
+          <button id="exit-study-btn" class="tap-btn px-2.5 py-2 rounded-xl text-ios-blue font-semibold text-sm flex items-center gap-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            Decks
+          </button>
+          <div class="text-center min-w-0">
+            <div class="text-xs font-bold truncate max-w-[150px]">${studySession.title}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">${studySession.index + 1} / ${studySession.queue.length}</div>
+          </div>
+          <!-- Quick Zhuyin / Pinyin Toggles -->
+          <div class="flex items-center gap-1">
+            <button id="toggle-zy" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-colors ${state.showZhuyin ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-400 text-blue-700 dark:text-blue-300' : 'border-slate-300 dark:border-slate-700 text-slate-400'}">ㄅㄆ</button>
+            <button id="toggle-py" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-colors ${state.showPinyin ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-400 text-blue-700 dark:text-blue-300' : 'border-slate-300 dark:border-slate-700 text-slate-400'}">Py</button>
+          </div>
+        </header>
+
+        <!-- Scrollable Flashcard Area -->
+        <main class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 flex flex-col">
+          <div class="bg-white dark:bg-ios-darkCard rounded-3xl shadow-sm border border-slate-200/70 dark:border-slate-800 p-5 flex-1 flex flex-col">
+            <!-- Badges -->
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${deckObj ? `${deckObj.icon} ${deckObj.title}` : ''}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${card.pos}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${card.level === 'A1' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300'}">${card.level}</span>
+              </div>
+            </div>
+
+            <!-- Card Front (English Word) -->
+            <div class="${studySession.revealed ? 'py-2 border-b border-slate-100 dark:border-slate-800 pb-4 mb-4' : 'flex-1 flex flex-col items-center justify-center text-center py-8'}">
+              <h2 class="${studySession.revealed ? 'text-2xl text-center' : 'text-4xl'} font-extrabold tracking-tight text-slate-900 dark:text-white">${card.en}</h2>
+              ${!studySession.revealed ? `<p class="text-sm text-slate-400 dark:text-slate-500 mt-4 font-medium">Think of the Taiwanese Mandarin word...</p>` : ''}
+            </div>
+
+            <!-- Card Back (Revealed Answer) -->
+            ${studySession.revealed ? `
+              <div class="reveal-anim space-y-4">
+                <!-- Traditional Chinese + Zhuyin + Pinyin -->
+                <div class="text-center">
+                  <div class="font-tc text-5xl font-black tracking-wider text-slate-900 dark:text-white mb-2.5 leading-tight">${card.zh}</div>
+                  ${state.showZhuyin ? `
+                    <div class="font-tc text-xl font-bold tracking-widest text-blue-600 dark:text-blue-400 mb-1">${card.zhuyin}</div>
+                  ` : ''}
+                  ${state.showPinyin ? `
+                    <div class="text-lg font-semibold text-slate-600 dark:text-slate-300">${card.pinyin}</div>
+                  ` : ''}
+                </div>
+
+                <!-- Audio Buttons -->
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button id="play-normal-btn" class="tap-btn bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 font-bold text-sm rounded-2xl flex items-center justify-center gap-2">
+                    <span>🔊</span> Pronounce
+                  </button>
+                  <button id="play-slow-btn" class="tap-btn bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm rounded-2xl flex items-center justify-center gap-2">
+                    <span>🐢</span> Slow (0.7x)
+                  </button>
+                </div>
+
+                <!-- Example Sentence (only if available) -->
+                ${card.exZh ? `
+                  <div class="bg-slate-50 dark:bg-ios-darkElevated/70 rounded-2xl p-3.5 border border-slate-200/60 dark:border-slate-700/60">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Example in Context</span>
+                      <button id="play-ex-btn" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-blue-600 dark:text-blue-400 flex items-center gap-1">
+                        🔊 Listen
+                      </button>
+                    </div>
+                    <div class="font-tc text-base font-bold text-slate-900 dark:text-white leading-relaxed">${card.exZh}</div>
+                    ${state.showPinyin ? `<div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${card.exPy}</div>` : ''}
+                    <div class="text-xs text-slate-700 dark:text-slate-300 mt-1 font-medium">${card.exEn}</div>
+                  </div>
+                ` : ''}
+
+                <!-- Radical Spotlight -->
+                ${radicals.length > 0 ? `
+                  <div class="bg-amber-50/90 dark:bg-amber-950/30 rounded-2xl p-3.5 border border-amber-200/80 dark:border-amber-800/50 space-y-2.5">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+                      <span>✨</span> Radical Spotlight
+                    </div>
+                    ${radicals.map(r => `
+                      <div class="flex items-start gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-amber-200/70 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200 font-tc text-2xl font-black flex items-center justify-center shrink-0">
+                          ${r.key}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                          <div class="text-sm font-bold text-slate-900 dark:text-white">
+                            ${r.name} <span class="font-normal text-xs text-slate-500 dark:text-slate-400">in <strong class="font-tc text-amber-700 dark:text-amber-300 text-sm">${r.matchedChar}</strong></span>
+                          </div>
+                          <div class="text-xs text-slate-600 dark:text-slate-300 mb-1.5">${r.meaning}</div>
+                          <div class="flex flex-wrap gap-1.5">
+                            ${r.examples.map(ex => `
+                              <span class="text-[11px] bg-white/90 dark:bg-slate-900/70 border border-amber-200/70 dark:border-amber-800/50 px-2 py-0.5 rounded-lg font-medium">
+                                <strong class="font-tc">${ex.zh}</strong> ${ex.py} (${ex.en})
+                              </span>
+                            `).join('')}
+                          </div>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+        </main>
+
+        <!-- Pinned Bottom Thumb-Zone Action Bar -->
+        <footer class="px-4 pt-2 pb-3 bg-ios-bg dark:bg-ios-darkBg shrink-0">
+          ${!studySession.revealed ? `
+            <button id="reveal-btn" class="tap-btn w-full bg-ios-blue text-white font-bold text-base py-4 rounded-2xl shadow-md">
+              Reveal Answer
+            </button>
+          ` : `
+            <div class="grid grid-cols-4 gap-2">
+              <button data-q="1" class="rate-btn tap-btn bg-red-500/15 dark:bg-red-500/20 border border-red-400/40 text-red-600 dark:text-red-400 rounded-2xl py-2.5 flex flex-col items-center justify-center">
+                <span class="text-sm font-extrabold">Again</span>
+                <span class="text-[11px] font-semibold opacity-80">${pAgain.label}</span>
+              </button>
+              <button data-q="2" class="rate-btn tap-btn bg-orange-500/15 dark:bg-orange-500/20 border border-orange-400/40 text-orange-600 dark:text-orange-400 rounded-2xl py-2.5 flex flex-col items-center justify-center">
+                <span class="text-sm font-extrabold">Hard</span>
+                <span class="text-[11px] font-semibold opacity-80">${pHard.label}</span>
+              </button>
+              <button data-q="3" class="rate-btn tap-btn bg-emerald-500/15 dark:bg-emerald-500/20 border border-emerald-400/40 text-emerald-600 dark:text-emerald-400 rounded-2xl py-2.5 flex flex-col items-center justify-center">
+                <span class="text-sm font-extrabold">Good</span>
+                <span class="text-[11px] font-semibold opacity-80">${pGood.label}</span>
+              </button>
+              <button data-q="4" class="rate-btn tap-btn bg-blue-500/15 dark:bg-blue-500/20 border border-blue-400/40 text-blue-600 dark:text-blue-400 rounded-2xl py-2.5 flex flex-col items-center justify-center">
+                <span class="text-sm font-extrabold">Easy</span>
+                <span class="text-[11px] font-semibold opacity-80">${pEasy.label}</span>
+              </button>
+            </div>
+          `}
+        </footer>
+      `;
+
+      // Bindings
+      container.querySelector('#exit-study-btn').onclick = () => {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        studySession = null;
+        render();
+      };
+      container.querySelector('#toggle-zy').onclick = () => {
+        state.showZhuyin = !state.showZhuyin;
+        saveState();
+        render();
+      };
+      container.querySelector('#toggle-py').onclick = () => {
+        state.showPinyin = !state.showPinyin;
+        saveState();
+        render();
+      };
+
+      if (!studySession.revealed) {
+        container.querySelector('#reveal-btn').onclick = () => {
+          studySession.revealed = true;
+          render();
+        };
+      } else {
+        const playBtn = container.querySelector('#play-normal-btn');
+        const slowBtn = container.querySelector('#play-slow-btn');
+        playBtn.onclick = () => speakTW(card.zh, 1.0, playBtn);
+        slowBtn.onclick = () => speakTW(card.zh, 0.7, slowBtn);
+        const exBtn = container.querySelector('#play-ex-btn');
+        if (exBtn) exBtn.onclick = () => speakTW(card.exZh, 0.95, exBtn);
+
+        container.querySelectorAll('.rate-btn').forEach(btn => {
+          btn.onclick = () => rateCurrentCard(Number(btn.dataset.q));
+        });
+      }
+    }
+
+    function rateCurrentCard(quality) {
+      if (!studySession || !studySession.revealed) return;
+      const card = studySession.queue[studySession.index];
+      const prev = getCardProgress(card.id);
+      const next = computeSM2(prev, quality);
+
+      state.progress[card.id] = {
+        reps: next.reps,
+        interval: next.interval,
+        ease: next.ease,
+        due: next.due,
+        state: next.state
+      };
+      recordReviewStat();
+      saveState();
+
+      studySession.reviewedCount++;
+      if (quality === 1) {
+        // Re-queue card later in this session
+        const reinsertAt = Math.min(studySession.index + 3, studySession.queue.length);
+        studySession.queue.splice(reinsertAt, 0, card);
+      }
+
+      studySession.index++;
+      studySession.revealed = false;
+      render();
+    }
+
+    /* ---------- VIEW 2: BROWSE & SEARCH + ADD CARD ---------- */
+    function renderBrowseView(container) {
+      const q = browseState.query.trim().toLowerCase();
+      const filtered = getAllCards().filter(c => {
+        if (browseState.deckFilter !== 'ALL' && c.deckId !== browseState.deckFilter) return false;
+        if (browseState.levelFilter !== 'ALL' && c.level !== browseState.levelFilter) return false;
+        if (!q) return true;
+        return (
+          c.en.toLowerCase().includes(q) ||
+          c.zh.includes(q) ||
+          c.pinyin.toLowerCase().includes(q) ||
+          c.zhuyin.includes(q)
+        );
+      });
+
+      container.innerHTML = `
+        <header class="px-4 pt-4 pb-3 bg-ios-bg/95 dark:bg-ios-darkBg/95 shrink-0 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-extrabold">Browse <span class="text-sm font-semibold text-slate-400">(${filtered.length})</span></h1>
+            <button id="open-add-card" class="tap-btn bg-ios-blue text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">
+              + Add Card
+            </button>
+          </div>
+          <input id="browse-search" type="search" value="${browseState.query}" placeholder="Search English, 繁體, Pinyin, ㄅㄆ..." class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-ios-darkCard border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-ios-blue" />
+          <div class="flex gap-2">
+            <select id="browse-deck-sel" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-ios-darkCard border border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <option value="ALL">All 12 Decks</option>
+              ${DECKS.map(d => `<option value="${d.id}" ${browseState.deckFilter === d.id ? 'selected' : ''}>${d.icon} ${d.title}</option>`).join('')}
+            </select>
+            <select id="browse-lvl-sel" class="w-24 px-3 py-2 rounded-xl bg-white dark:bg-ios-darkCard border border-slate-200 dark:border-slate-800 text-xs font-semibold">
+              <option value="ALL" ${browseState.levelFilter === 'ALL' ? 'selected' : ''}>All Lvl</option>
+              <option value="A1" ${browseState.levelFilter === 'A1' ? 'selected' : ''}>A1</option>
+              <option value="A2" ${browseState.levelFilter === 'A2' ? 'selected' : ''}>A2</option>
+            </select>
+          </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 space-y-2">
+          ${filtered.map(c => `
+            <div data-card-id="${c.id}" class="browse-row bg-white dark:bg-ios-darkCard rounded-2xl p-3 border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-transform">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-tc text-lg font-bold">${c.zh}</span>
+                  <span class="text-xs font-semibold text-blue-600 dark:text-blue-400 font-tc">${c.zhuyin}</span>
+                </div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 truncate">${c.pinyin} · <strong class="text-slate-800 dark:text-slate-200">${c.en}</strong></div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${c.level === 'A1' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300'}">${c.level}</span>
+                <button data-speak="${c.zh}" class="speak-inline w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center text-base">🔊</button>
+              </div>
+            </div>
+          `).join('')}
+        </main>
+      `;
+
+      const searchEl = container.querySelector('#browse-search');
+      searchEl.oninput = (e) => {
+        browseState.query = e.target.value;
+        renderBrowseView(container);
+        const newInput = container.querySelector('#browse-search');
+        newInput.focus();
+        newInput.setSelectionRange(newInput.value.length, newInput.value.length);
+      };
+      container.querySelector('#browse-deck-sel').onchange = (e) => {
+        browseState.deckFilter = e.target.value;
+        render();
+      };
+      container.querySelector('#browse-lvl-sel').onchange = (e) => {
+        browseState.levelFilter = e.target.value;
+        render();
+      };
+      container.querySelector('#open-add-card').onclick = openAddCardModal;
+
+      container.querySelectorAll('.speak-inline').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          speakTW(btn.dataset.speak, 1.0, btn);
+        };
+      });
+      container.querySelectorAll('.browse-row').forEach(row => {
+        row.onclick = () => {
+          const card = getAllCards().find(x => x.id === row.dataset.cardId);
+          if (card) openWordPreviewModal(card);
+        };
+      });
+    }
+
+    /* ---------- VIEW 3: RADICALS REFERENCE ---------- */
+    function renderRadicalsView(container) {
+      const allCards = getAllCards();
+      container.innerHTML = `
+        <header class="px-4 pt-4 pb-3 bg-ios-bg/95 dark:bg-ios-darkBg/95 shrink-0">
+          <h1 class="text-2xl font-extrabold">Radicals <span class="font-tc text-lg text-amber-600 dark:text-amber-400">部首指南</span></h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">High-frequency building blocks across your 240 Taipei words</p>
+        </header>
+        <main class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 space-y-2.5">
+          ${Object.entries(RADICALS).map(([key, rad]) => {
+            const linked = allCards.filter(c => c.radHint === key || [...c.zh].some(ch => rad.chars.includes(ch))).slice(0, 8);
+            return `
+              <div class="bg-white dark:bg-ios-darkCard rounded-2xl p-3.5 border border-slate-200/70 dark:border-slate-800 shadow-sm">
+                <div class="flex items-center gap-3 mb-2">
+                  <div class="w-11 h-11 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 font-tc text-2xl font-black flex items-center justify-center shrink-0">
+                    ${key}
+                  </div>
+                  <div>
+                    <div class="font-bold text-sm">${rad.name}</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400">${rad.meaning}</div>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${linked.map(c => `
+                    <button data-card-id="${c.id}" class="rad-word-chip text-xs bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 px-2.5 py-1.5 rounded-xl font-medium">
+                      <strong class="font-tc">${c.zh}</strong> <span class="text-slate-500 dark:text-slate-400">${c.en}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </main>
+      `;
+
+      container.querySelectorAll('.rad-word-chip').forEach(btn => {
+        btn.onclick = () => {
+          const card = allCards.find(c => c.id === btn.dataset.cardId);
+          if (card) openWordPreviewModal(card);
+        };
+      });
+    }
+
+    /* ---------- VIEW 4: STATS & BACKUP ---------- */
+    function renderStatsView(container) {
+      const allCards = getAllCards();
+      let newC = 0, learnC = 0, revC = 0, masterC = 0;
+      for (const c of allCards) {
+        const p = getCardProgress(c.id);
+        if (p.state === 'new') newC++;
+        else if (p.state === 'learning') learnC++;
+        else if (p.interval >= 6) masterC++;
+        else revC++;
+      }
+      const todayCount = state.stats.todayDate === getTodayStr() ? state.stats.todayCount : 0;
+
+      container.innerHTML = `
+        <header class="px-4 pt-4 pb-3 shrink-0">
+          <h1 class="text-2xl font-extrabold">Stats & Backup</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Progress is stored locally on your device</p>
+        </header>
+        <main class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 space-y-3">
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-white dark:bg-ios-darkCard rounded-2xl p-3.5 text-center border border-slate-200/70 dark:border-slate-800">
+              <div class="text-2xl font-extrabold text-ios-blue">${todayCount}</div>
+              <div class="text-[11px] font-semibold text-slate-500 mt-0.5">Today</div>
+            </div>
+            <div class="bg-white dark:bg-ios-darkCard rounded-2xl p-3.5 text-center border border-slate-200/70 dark:border-slate-800">
+              <div class="text-2xl font-extrabold text-orange-500">🔥 ${state.stats.streak}</div>
+              <div class="text-[11px] font-semibold text-slate-500 mt-0.5">Day Streak</div>
+            </div>
+            <div class="bg-white dark:bg-ios-darkCard rounded-2xl p-3.5 text-center border border-slate-200/70 dark:border-slate-800">
+              <div class="text-2xl font-extrabold text-emerald-500">${state.stats.totalReviews}</div>
+              <div class="text-[11px] font-semibold text-slate-500 mt-0.5">Total Reviews</div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-ios-darkCard rounded-2xl p-4 border border-slate-200/70 dark:border-slate-800 space-y-3">
+            <h2 class="font-bold text-sm">Card Mastery (${allCards.length} total)</h2>
+            <div class="space-y-2 text-xs font-semibold">
+              <div class="flex justify-between"><span>Mastered (6d+ interval)</span><span class="text-emerald-600">${masterC}</span></div>
+              <div class="flex justify-between"><span>Reviewing</span><span class="text-blue-600">${revC}</span></div>
+              <div class="flex justify-between"><span>Learning</span><span class="text-orange-500">${learnC}</span></div>
+              <div class="flex justify-between"><span>New / Unseen</span><span class="text-slate-400">${newC}</span></div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-ios-darkCard rounded-2xl p-4 border border-slate-200/70 dark:border-slate-800 space-y-2.5">
+            <h2 class="font-bold text-sm">Local Backup & Reset</h2>
+            <button id="export-btn" class="tap-btn w-full bg-slate-100 dark:bg-slate-800 font-bold text-sm py-3 rounded-xl">
+              📤 Export Progress (JSON)
+            </button>
+            <label class="tap-btn w-full bg-slate-100 dark:bg-slate-800 font-bold text-sm py-3 rounded-xl flex items-center justify-center cursor-pointer">
+              📥 Import Progress (JSON)
+              <input id="import-input" type="file" accept=".json" class="hidden" />
+            </label>
+            <button id="reset-btn" class="tap-btn w-full bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900 font-bold text-sm py-3 rounded-xl">
+              🗑️ Reset All Progress
+            </button>
+          </div>
+        </main>
+      `;
+
+      container.querySelector('#export-btn').onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `taipei-anki-backup-${getTodayStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Backup exported!');
+      };
+
+      container.querySelector('#import-input').onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(reader.result);
+            if (!imported.progress) throw new Error('Invalid file');
+            state = { ...structuredClone(DEFAULT_STATE), ...imported };
+            saveState();
+            applyTheme();
+            render();
+            showToast('Progress imported!');
+          } catch {
+            showToast('Invalid JSON backup file.');
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      container.querySelector('#reset-btn').onclick = openResetConfirmModal;
+    }
+
+    /*************************************************************************
+     * 8. MODALS (Word Preview, Add Card, Reset Confirm)
+     *************************************************************************/
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.innerHTML = '';
+    }
+
+    function openWordPreviewModal(card) {
+      const root = document.getElementById('modal-root');
+      const rads = findRadicalsForCard(card);
+      root.innerHTML = `
+        <div class="bg-white dark:bg-ios-darkCard w-full max-w-[420px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[85dvh] overflow-y-auto">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">${card.level} · ${card.pos}</span>
+            <button id="close-modal-x" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold">✕</button>
+          </div>
+          <div class="text-center">
+            <div class="text-lg font-bold text-slate-500 dark:text-slate-400">${card.en}</div>
+            <div class="font-tc text-5xl font-black my-2">${card.zh}</div>
+            <div class="font-tc text-xl font-bold text-blue-600 dark:text-blue-400">${card.zhuyin}</div>
+            <div class="text-base font-semibold text-slate-600 dark:text-slate-300 mt-0.5">${card.pinyin}</div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="m-play" class="tap-btn bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-bold text-sm rounded-2xl">🔊 Pronounce</button>
+            <button id="m-slow" class="tap-btn bg-slate-100 dark:bg-slate-800 font-bold text-sm rounded-2xl">🐢 Slow</button>
+          </div>
+          ${card.exZh ? `
+            <div class="bg-slate-50 dark:bg-ios-darkElevated rounded-2xl p-3.5">
+              <div class="font-tc font-bold text-sm">${card.exZh}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${card.exPy}</div>
+              <div class="text-xs text-slate-700 dark:text-slate-300 mt-1">${card.exEn}</div>
+            </div>
+          ` : ''}
+          ${rads.length ? `
+            <div class="bg-amber-50 dark:bg-amber-950/30 rounded-2xl p-3 border border-amber-200/70 dark:border-amber-800/50 text-xs">
+              <div class="font-bold text-amber-700 dark:text-amber-400 mb-1">✨ Radical: ${rads[0].key} (${rads[0].name})</div>
+              <div>${rads[0].meaning}</div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+      root.classList.remove('hidden');
+      root.onclick = (e) => { if (e.target === root) closeModal(); };
+      root.querySelector('#close-modal-x').onclick = closeModal;
+      root.querySelector('#m-play').onclick = (e) => speakTW(card.zh, 1.0, e.currentTarget);
+      root.querySelector('#m-slow').onclick = (e) => speakTW(card.zh, 0.7, e.currentTarget);
+    }
+
+    function openAddCardModal() {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <form id="add-card-form" class="bg-white dark:bg-ios-darkCard w-full max-w-[420px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-3 max-h-[90dvh] overflow-y-auto">
+          <div class="flex items-center justify-between mb-1">
+            <h2 class="text-lg font-extrabold">Add Custom Word</h2>
+            <button type="button" id="close-add-x" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select name="deckId" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+              ${DECKS.map(d => `<option value="${d.id}">${d.icon} ${d.title}</option>`).join('')}
+            </select>
+            <select name="level" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+              <option value="A1">Level A1</option>
+              <option value="A2">Level A2</option>
+            </select>
+          </div>
+          <input required name="en" placeholder="English word (e.g. bubble tea)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
+          <input required name="zh" placeholder="Traditional Chinese (e.g. 珍珠奶茶)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-tc" />
+          <div class="grid grid-cols-2 gap-2">
+            <input required name="zhuyin" placeholder="Zhuyin (e.g. ㄓㄣ ㄓㄨ...)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-tc" />
+            <input required name="pinyin" placeholder="Pinyin (e.g. zhēnzhū...)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
+          </div>
+          <input name="exZh" placeholder="Optional example sentence (Traditional)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-tc" />
+          <input name="exEn" placeholder="Optional example translation (English)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
+          <button type="submit" class="tap-btn w-full bg-ios-blue text-white font-bold py-3.5 rounded-2xl shadow-md">Save Card</button>
+        </form>
+      `;
+      root.classList.remove('hidden');
+      root.onclick = (e) => { if (e.target === root) closeModal(); };
+      root.querySelector('#close-add-x').onclick = closeModal;
+      root.querySelector('#add-card-form').onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.customCards.push({
+          id: 'u_' + Date.now(),
+          deckId: fd.get('deckId'),
+          level: fd.get('level'),
+          pos: 'n.',
+          en: fd.get('en').trim(),
+          zh: fd.get('zh').trim(),
+          zhuyin: fd.get('zhuyin').trim(),
+          pinyin: fd.get('pinyin').trim(),
+          exZh: fd.get('exZh').trim(),
+          exPy: '',
+          exEn: fd.get('exEn').trim(),
+          radHint: ''
+        });
+        saveState();
+        closeModal();
+        render();
+        showToast('Custom card added!');
+      };
+    }
+
+    function openResetConfirmModal() {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="bg-white dark:bg-ios-darkCard w-full max-w-[360px] rounded-3xl p-5 shadow-2xl text-center space-y-4 m-4">
+          <h2 class="text-lg font-extrabold">Reset All Progress?</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">This will clear your review history, streaks, and custom cards. You can export a JSON backup first.</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="cancel-reset" class="tap-btn bg-slate-100 dark:bg-slate-800 font-bold text-sm rounded-xl">Cancel</button>
+            <button id="confirm-reset" class="tap-btn bg-red-600 text-white font-bold text-sm rounded-xl">Reset</button>
+          </div>
+        </div>
+      `;
+      root.classList.remove('hidden');
+      root.querySelector('#cancel-reset').onclick = closeModal;
+      root.querySelector('#confirm-reset').onclick = () => {
+        state = structuredClone(DEFAULT_STATE);
+        saveState();
+        applyTheme();
+        closeModal();
+        render();
+        showToast('Progress reset.');
+      };
+    }
+
+    /*************************************************************************
+     * 9. GLOBAL NAVIGATION & KEYBOARD SHORTCUTS
+     *************************************************************************/
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.onclick = () => {
+        currentTab = btn.dataset.tab;
+        render();
+      };
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!studySession || !document.getElementById('modal-root').classList.contains('hidden')) return;
+      if (e.code === 'Space' && !studySession.revealed) {
+        e.preventDefault();
+        studySession.revealed = true;
+        render();
+      } else if (studySession.revealed) {
+        if (e.key === '1') rateCurrentCard(1);
+        else if (e.key === '2') rateCurrentCard(2);
+        else if (e.key === '3') rateCurrentCard(3);
+        else if (e.key === '4') rateCurrentCard(4);
+        else if (e.key.toLowerCase() === 'r') {
+          const card = studySession.queue[studySession.index];
+          if (card) speakTW(card.zh, 1.0);
+        }
+      }
+    });
+
+    // Initialize App
+    applyTheme();
+    render();
+  </script>
+</body>
+</html>
