@@ -7,9 +7,10 @@
 
   <!-- iOS Home Screen / Standalone PWA Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Taipei Anki" />
-  <meta name="theme-color" content="#007AFF" />
+  <meta name="theme-color" id="theme-color-meta" content="#F2F2F7" />
 
   <!-- Inline SVG App Icon & Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23007AFF'/%3E%3Cstop offset='100%25' stop-color='%234F46E5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='90' y='112' text-anchor='middle' font-family='sans-serif' font-size='82' font-weight='900' fill='%23ffffff'%3E%E5%8F%B0%3C/text%3E%3Ctext x='90' y='152' text-anchor='middle' font-family='sans-serif' font-size='24' font-weight='700' fill='%23DBEAFE'%3E%E3%84%85%E3%84%86%E3%84%87%3C/text%3E%3C/svg%3E" />
@@ -52,15 +53,31 @@
       --sab: env(safe-area-inset-bottom, 0px);
     }
     html, body {
+      width: 100%;
       height: 100dvh;
       margin: 0;
       padding: 0;
       overflow: hidden;
       -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
       user-select: none;
+    }
+    /* Fix iOS WebKit standalone PWA launching 1 status-bar height short with 100dvh + viewport-fit=cover */
+    @media (display-mode: standalone), (display-mode: fullscreen) {
+      html, body {
+        height: 100vh !important;
+        min-height: 100vh !important;
+      }
     }
     .safe-top { padding-top: max(12px, var(--sat)); }
     .safe-bottom { padding-bottom: max(10px, var(--sab)); }
+    .view-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -96,10 +113,10 @@
 </head>
 
 <body class="bg-ios-bg dark:bg-ios-darkBg text-slate-900 dark:text-slate-100 font-sans">
-  <!-- App Shell (Optimized for iPhone 18 Pro) -->
-  <div id="app" class="h-[100dvh] w-full max-w-[440px] mx-auto flex flex-col relative overflow-hidden bg-ios-bg dark:bg-ios-darkBg sm:shadow-2xl sm:border-x sm:border-slate-200/70 dark:sm:border-slate-800">
+  <!-- App Shell (Full-Height iPhone 18 Pro Portrait & Desktop Centered) -->
+  <div id="app" class="h-full w-full max-w-[440px] mx-auto flex flex-col relative overflow-hidden bg-ios-bg dark:bg-ios-darkBg sm:shadow-2xl sm:border-x sm:border-slate-200/70 dark:sm:border-slate-800">
     <!-- Dynamic Screen Container -->
-    <main id="screen-root" class="flex-1 flex flex-col overflow-hidden"></main>
+    <main id="screen-root" class="flex-1 min-h-0 flex flex-col overflow-hidden"></main>
 
     <!-- Bottom Tab Bar (5 Compact Thumb-Zone Tabs) -->
     <nav id="bottom-nav" class="safe-bottom bg-white/92 dark:bg-ios-darkCard/92 backdrop-blur-xl border-t border-slate-200/80 dark:border-slate-800 px-1.5 pt-1.5 shrink-0">
@@ -551,6 +568,262 @@
       ['l20','social','A1','see you next time','phrase','下次見','ㄒㄧㄚˋ ㄘˋ ㄐㄧㄢˋ','xiàcì jiàn','今天很開心，下次見！','Had fun today, see you next time!','下:next|次:time|見:see',52,16,'👋','Goodbye']
     ];
 
+    // Tone-marked Hanyu Pinyin for all 240 everyday example sentences
+    const EX_PINYIN = {
+      // 1. Morning & Breakfast
+      m01: 'Wǒ měitiān qī diǎn qǐchuáng.',
+      m02: 'Qǐchuáng yǐhòu yào xiān shuāyá.',
+      m03: 'Wǒ yòng lěngshuǐ xǐliǎn.',
+      m04: 'Wàimiàn hěn lěng, duō chuān yīfú.',
+      m05: 'Nǐ jīntiān zǎocān chī shénme?',
+      m06: 'Wǒ yào yī bēi rè měishì kāfēi.',
+      m07: 'Wǒ xǐhuān hē bīng niúnǎi.',
+      m08: 'Lǎobǎn, wǒ yào yī fèn qǐsī dànbǐng.',
+      m09: 'Wǒ kǎo le liǎng piàn tǔsī.',
+      m10: 'Táiwān zǎocāndiàn dōu yǒu mài dòujiāng.',
+      m11: 'Wǒ de nàozhōng qī diǎn xiǎng le.',
+      m12: 'Zhè zhī yáshuā gāi huàn xīn de le.',
+      m13: 'Xǐ wán liǎn yòng máojīn cāgān.',
+      m14: 'Wǒ zhào yīxià jìngzi jiù chūmén.',
+      m15: 'Zhè jiàn yīfú hěn hǎokàn.',
+      m16: 'Chūmén qián jìdé chuān xiézi.',
+      m17: 'Zǎoshàng xiān hē yī bēi wēnshuǐ.',
+      m18: 'Zhè jiā diàn de miànbāo hěn xiāng.',
+      m19: 'Bīngxiāng lǐ hái yǒu jīdàn.',
+      m20: 'Wǒ bā diǎn bàn chūmén shàngbān.',
+      // 2. Commuting & Transport
+      c01: 'Wǒ měitiān kāichē qù gōngsī.',
+      c02: 'Gōngchē hái yǒu sān fēnzhōng jiù lái le.',
+      c03: 'Dā jiéyùn qù Xìnyìqū zuì kuài.',
+      c04: 'Dā gōngchē gēn jiéyùn dōu kěyǐ shuā Yōuyóukǎ.',
+      c05: 'Qiánmiàn zuǒzhuǎn yǒu yī gè tíngchēchǎng.',
+      c06: 'Guò mǎlù yào kàn hónglǜdēng.',
+      c07: 'Táiběi mǎlù shàng yǒu hěn duō jīchē.',
+      c08: 'Guò mǎlù yào xiǎoxīn chēzi.',
+      c09: 'Wǒ zài Táiběi Chēzhàn děng nǐ.',
+      c10: 'Shàngxià gōngchē dōu yào shuākǎ.',
+      c11: 'Qǐng páiduì shàngchē.',
+      c12: 'Wǒ xià yī zhàn yào xiàchē.',
+      c13: 'Xià yī gè lùkǒu qǐng zuǒzhuǎn.',
+      c14: 'Yòuzhuǎn yǐhòu zhízǒu jiù dào le.',
+      c15: 'Yīzhí zhízǒu bùyào zhuǎnwān.',
+      c16: 'Xiàbān shíjiān chángcháng sāichē.',
+      c17: 'Chēzi méi yóu le, wǒ yào qù jiāyóu.',
+      c18: 'Qí jīchē yīdìng yào dài ānquánmào.',
+      c19: 'Wǒmen zǒu cuò fāngxiàng le.',
+      c20: 'Kuài yīdiǎn, yào chídào le!',
+      // 3. Work & Office
+      w01: 'Wǒ jiǔ diǎn kāishǐ shàngbān.',
+      w02: 'Wǒ de tóngshì rén dōu hěn hǎo.',
+      w03: 'Zhǔguǎn jīntiān xiàwǔ zài kāihuì.',
+      w04: 'Wǒ de diànnǎo jīntiān yǒudiǎn màn.',
+      w05: 'Zhège jiànpán hěn hǎo dǎ.',
+      w06: 'Wǒ de huáshǔ méi diàn le.',
+      w07: 'Wǒ xiàwǔ liǎng diǎn yào kāihuì.',
+      w08: 'Wénjiàn fàng zài zhuōzi shàng.',
+      w09: 'Zhè zhāng yǐzi zuò qǐlái hěn shūfú.',
+      w10: 'Wǒ děng yīxià jìxìn gěi nǐ.',
+      w11: 'Wǒ míngtiān yào jiāo yī fèn bàogào.',
+      w12: 'Wǒmen xiān xiūxí shí fēnzhōng ba.',
+      w13: 'Bùhǎoyìsi, wǒ xiànzài yǒudiǎn máng.',
+      w14: 'Gōngzuò le yī zhěng tiān hǎo lèi o.',
+      w15: 'Nǐ jīntiān jǐ diǎn xiàbān?',
+      w16: 'Wǒmen bàngōngshì zài shí lóu.',
+      w17: 'Bùhǎoyìsi, wǒ jiē gè diànhuà.',
+      w18: 'Yìnbiǎojī méiyǒu zhǐ le.',
+      w19: 'Zhè fèn wénjiàn xūyào zhǔguǎn qiānmíng.',
+      w20: 'Měi gè yuè wǔ hào fā xīnshuǐ.',
+      // 4. Restaurants & Drinks
+      r01: 'Qǐngwèn kěyǐ kàn càidān ma?',
+      r02: 'Bùhǎoyìsi, wǒmen yào diǎncān.',
+      r03: 'Qǐngwèn yào nèiyòng háishì wàidài?',
+      r04: 'Wǒ yào wàidài yī fèn niúròumiàn.',
+      r05: 'Bùhǎoyìsi, wǒmen yào jiézhàng.',
+      r06: 'Zhuōshàng yǒu yī hé wèishēngzhǐ.',
+      r07: 'Nǐ xiàwǔ yào dìng yǐnliào ma?',
+      r08: 'Zhè bēi yǐnliào bīngkuài tài duō le.',
+      r09: 'Zhēnzhū nǎichá bàntáng wéibīng.',
+      r10: 'Lǜchá wútáng wéibīng, xièxie.',
+      r11: 'Dōngtiān wǒ hē yǐnliào dōu qùbīng.',
+      r12: 'Zhè jiā miàndiàn zhēnde chāo hǎochī!',
+      r13: 'Wǒ bù chī là, xièxie.',
+      r14: 'Zhège tāng shāowéi yǒudiǎn xián.',
+      r15: 'Zhè bēi nǎichá bùhuì tài tián.',
+      r16: 'Dōngtiān hē rètāng hěn shūfú.',
+      r17: 'Zhè jiā biàndāng de fàn hěn duō.',
+      r18: 'Wǒ jīntiān xiǎng chī gānmiàn.',
+      r19: 'Táiběi yǒu hěn duō yǒumíng de niúròumiàn.',
+      r20: 'Wǒ chāo ài hē Táiwān de zhēnnǎi!',
+      // 5. Supermarket & Kitchen
+      k01: 'Xiàbān hòu wǒ qù chāoshì mǎicài.',
+      k02: 'Wǒ zìjǐ yǒu dài gòuwùdài.',
+      k03: 'Duō chī qīngcài duì shēntǐ hǎo.',
+      k04: 'Táiwān de shuǐguǒ yòu tián yòu piányí.',
+      k05: 'Jīntiān xiǎng chī zhūròu háishì jīròu?',
+      k06: 'Qǐng bāng wǒ ná liǎng gè wǎn.',
+      k07: 'Táiwānrén chīfàn yòng kuàizi.',
+      k08: 'Hētāng xūyào yòng tāngchí.',
+      k09: 'Zhè bǎ dāozi hěn lì, xiǎoxīn yīdiǎn.',
+      k10: 'Bǎ chǎohǎo de cài zhuāng dào pánzi lǐ.',
+      k11: 'Wǒ mǎi le yī gè xīn de bùzhān guōzi.',
+      k12: 'Niúnǎi yào fàng huí bīngxiāng.',
+      k13: 'Wǒ lái bāngmáng qiē shuǐguǒ.',
+      k14: 'Zhǔ zhīqián xiān bǎ cài xǐ gānjìng.',
+      k15: 'Shuǐ gǔn le zài bǎ miàn fàng jìnqù zhǔ.',
+      k16: 'Jīnwǎn wǒmen chǎo yī pán gāolìcài.',
+      k17: 'Tāng tài dàn le, jiā yīdiǎn yán.',
+      k18: 'Règuō yǐhòu dào yīdiǎn yóu.',
+      k19: 'Zhān yīdiǎn jiàngyóu gèng hǎochī.',
+      k20: 'Chúyú gēn lèsè yào fēnkāi diū.',
+      // 6. Climbing Gym & Exercise
+      g01: 'Xiàbān hòu wǒ xiǎng qù pānyánguǎn.',
+      g02: 'Táiběi yǒu hěn duō hǎowán de bàoshíguǎn.',
+      g03: 'Zhè jiān yánguǎn yě yǒu gāoqiáng shàngpān.',
+      g04: 'Guìtái kěyǐ zū yánxié.',
+      g05: 'Jìdé dài nǐ de fěndài.',
+      g06: 'Zhè miàn yánqiáng de jiǎodù hěn xié.',
+      g07: 'Zhè tiáo xīn de lùxiàn hǎo nán pá.',
+      g08: 'Yùndòng qián yīdìng yào xiān nuǎnshēn.',
+      g09: 'Pá wán yǐhòu jìdé lājīn fàngsōng.',
+      g10: 'Pá wán yī tiáo xiān xiūxí yīxià.',
+      g11: 'Wǒ qù zhuāng yīxià shuǐhú.',
+      g12: 'Nǐ píngcháng xǐhuān zuò shénme yùndòng?',
+      g13: 'Wǒ zhōumò huì qù hébīn pǎobù.',
+      g14: 'Jīntiān pá wán liú le hǎo duō hàn.',
+      g15: 'Míngtiān jīròu yīdìng huì hěn suān.',
+      g16: 'Pānyán xūyào hěn qiáng de shǒuzhǐ lìliàng.',
+      g17: 'Shàngpān qián yào jiǎnchá shéngzi.',
+      g18: 'Diàodài yào chuān jǐn cái ānquán.',
+      g19: 'Tiào xiàlái de shíhòu xiǎoxīn diànzi.',
+      g20: 'Chà yīdiǎn jiù zhuādào le, jiāyóu!',
+      // 7. Evening & Bedtime
+      e01: 'Tài wǎn le, wǒ yào huíjiā le.',
+      e02: 'Huídào jiā dì yī jiàn shì jiùshì xǐzǎo.',
+      e03: 'Yùshì de xǐfǎjīng kuài yòngwán le.',
+      e04: 'Xǐ wán tóu yào yòng chuīfēngjī chuīgān.',
+      e05: 'Wǒ zài shāfā shàng huá shǒujī xiūxí.',
+      e06: 'Shuìqián bùyào huá tài jiǔ shǒujī.',
+      e07: 'Wǒ de shǒujī kuài méi diàn le, yào chōngdiàn.',
+      e08: 'Wǒ yào shuì le, máfán bāng wǒ guāndēng.',
+      e09: 'Míngtiān yào zǎoqǐ, zǎodiǎn shuìjiào ba.',
+      e10: 'Zhè zhāng chuáng tǎng qǐlái hěn shūfú.',
+      e11: 'Wǎnshàng huì lěng, jìdé gài miánbèi.',
+      e12: 'Wǒ xǐhuān shuì ruǎn yīdiǎn de zhěntóu.',
+      e13: 'Xǐ wán zǎo huàn shàng shuìyī hǎo shūfú.',
+      e14: 'Wǒ zuówǎn zuò le yī gè qíguài de mèng.',
+      e15: 'Hē tài duō kāfēi wǎnshàng huì shīmián.',
+      e16: 'Jīntiān páshān pá de hǎo lèi o.',
+      e17: 'Míngtiān jiàn!',
+      e18: 'Wǎnān, zhù nǐ hǎomèng!',
+      e19: 'Chībǎo fàn wǒ zài kètīng kàn diànshì.',
+      e20: 'Shuìqián tīng qīng yīnyuè hěn fàngsōng.',
+      // 8. Home & Chores
+      h01: 'Wǒ de fángjiān cǎiguāng hěn hǎo.',
+      h02: 'Kètīng de lěngqì hěn liáng.',
+      h03: 'Zhè jiān fángzi de chúfáng hěn dà.',
+      h04: 'Yùshì dìbǎn shīshī de, xiǎoxīn huádǎo.',
+      h05: 'Yīfú liàng zài yángtái hěn kuài jiù gān le.',
+      h06: 'Táiběi xiàtiān bù kāi lěngqì shòubùliǎo.',
+      h07: 'Kāi diànfēngshàn bǐjiào shěngdiàn.',
+      h08: 'Yīfú yǐjīng fàng jìn xǐyījī le.',
+      h09: 'Xǐ wán yīfú yào qù yángtái liàng yīfú.',
+      h10: 'Xīngqītiān zǎoshàng wǒmen yīqǐ dǎsǎo.',
+      h11: 'Wǎnshàng bā diǎn yào qù dào lèsè.',
+      h12: 'Bǎotèpíng gēn zhǐxiāng yào fēnlèi huíshōu.',
+      h13: 'Zāogāo, wǒ wàng le dài yàoshi!',
+      h14: 'Chūmén de shíhòu jìdé suǒmén.',
+      h15: 'Dǎkāi chuānghù tòutòuqì ba.',
+      h16: 'Líkāi fángjiān yào suíshǒu guān diàndēng.',
+      h17: 'Qǐngwèn zhè fùjìn yǒu chāzuò ma?',
+      h18: 'Měi gè yuè wǔ hào yào jiǎo fángzū.',
+      h19: 'Gébì de línjū hěn qīnqiè.',
+      h20: 'Jiālǐ de wǎnglù sùdù hěn kuài.',
+      // 9. 7-Eleven & Shopping
+      s01: 'Táiwān dàochù dōu yǒu biànlì shāngdiàn.',
+      s02: 'Qǐngwèn zhège biàndāng xūyào wéibō ma?',
+      s03: 'Chāoshāng de biàndāng hěn fāngbiàn.',
+      s04: 'Wǒ zǎoshàng mǎi le yī gè wěiyú fàntuán.',
+      s05: 'Chāoshāng de kāfēijī hěn máng.',
+      s06: 'Táiwān fāpiào měi liǎng gè yuè duìjiǎng.',
+      s07: 'Fāpiào cún zàijù, xièxie!',
+      s08: 'Zhè jiā xiǎochīdiàn zhǐ shōu xiànjīn.',
+      s09: 'Qǐngwèn zhèlǐ kěyǐ shuā xìnyòngkǎ ma?',
+      s10: 'Zhè jiā diàn de dōngxī hěn piányí.',
+      s11: 'Zhè jiàn wàitào yǒudiǎn tài guì le.',
+      s12: 'Xiànzài mǎi liǎng jiàn dǎ bā zhé.',
+      s13: 'Qǐngwèn zhè jiàn kěyǐ shìchuān ma?',
+      s14: 'Qǐngwèn zhè shuāng xié yǒu dà yīdiǎn de chǐcùn ma?',
+      s15: 'Bùyòng dàizi, xièxie!',
+      s16: 'Lǎobǎn, máfán mǎidān!',
+      s17: 'Qī tiān yǐnèi kěyǐ tuìhuò.',
+      s18: 'Wǒ qù chāoshāng de tíkuǎnjī lǐngqián.',
+      s19: '7-11 kěyǐ jì bāoguǒ hěn fāngbiàn.',
+      s20: 'Bùhǎoyìsi, wǒ méiyǒu língqián.',
+      // 10. Weather & Time
+      t01: 'Jīntiān Táiběi de tiānqì zhēn hǎo!',
+      t02: 'Jīntiān tàiyáng hěn dà, jìdé fángshài.',
+      t03: 'Wàimiàn kāishǐ xiàyǔ le.',
+      t04: 'Táiběi cháng xiàyǔ, bāobāo yào fàng yǔsǎn.',
+      t05: 'Qí jīchē xiàyǔ yào chuān yǔyī.',
+      t06: 'Tīngshuō xiàzhōu kěnéng yǒu táifēng.',
+      t07: 'Táiběi xiàtiān fēicháng mēnrè.',
+      t08: 'Táiběi de dōngtiān yòu lěng yòu cháoshī.',
+      t09: 'Hánliú lái le, míngtiān huì hěn lěng.',
+      t10: 'Jīntiān de fēng hěn dà.',
+      t11: 'Nǐ jīntiān yǒu shénme jìhuà?',
+      t12: 'Wǒ zuótiān wǎnshàng qù pānyán le.',
+      t13: 'Míngtiān huì chū tàiyáng.',
+      t14: 'Zhù nǐ zhōumò yúkuài!',
+      t15: 'Wǒ zǎoshàng qī diǎn bàn chūmén.',
+      t16: 'Zhōngwǔ tàiyáng zuì dà.',
+      t17: 'Wǎnshàng wǒmen yīqǐ chīfàn ba.',
+      t18: 'Wǒ xiànzài zài jiéyùn shàng.',
+      t19: 'Qǐngwèn xiànzài jǐ diǎn?',
+      t20: 'Gōngchē hái yǒu wǔ fēnzhōng dào.',
+      // 11. Health & Body
+      b01: 'Zhù nǐ shēntǐ jiànkāng!',
+      b02: 'Wǒ jīntiān yǒudiǎn tóutòng.',
+      b03: 'Kàn yíngmù tài jiǔ yǎnjīng huì lèi.',
+      b04: 'Dā fēijī ěrduo huì yǒudiǎn tòng.',
+      b05: 'Zǎoshàng qǐlái bízi guòmǐn.',
+      b06: 'Yīshēng shuō qǐng zhāngkāi zuǐbā.',
+      b07: 'Wǒ jīntiān hóulóng yǒudiǎn tòng.',
+      b08: 'Wǒ dùzi hǎo è o!',
+      b09: 'Chīfàn qián yào xiān xǐshǒu.',
+      b10: 'Zǒu le yī zhěng tiān, jiǎo hǎo suān.',
+      b11: 'Wǒ de xīgài yǒudiǎn tòng.',
+      b12: 'Zuìjìn tiānqì biànhuà dà, xiǎoxīn gǎnmào.',
+      b13: 'Tā fāshāo dào sānshíbā dù le.',
+      b14: 'Wǒ yǐjīng késòu hǎo jǐ tiān le.',
+      b15: 'Bù shūfú yào gǎnkuài qù kàn yīshēng.',
+      b16: 'Táiwān xiàngkǒu jiù yǒu hěn duō zhěnsuǒ.',
+      b17: 'Fànhòu jìdé chīyào.',
+      b18: 'Wǒ duì hǎixiān bùhuì guòmǐn.',
+      b19: 'Kàn yīshēng yào jìdé dài jiànbǎokǎ.',
+      b20: 'Gǎnmào yào duō xiūxí, duō hē shuǐ.',
+      // 12. Social & Leisure
+      l01: 'Wǒ zhōumò yào gēn péngyǒu chīfàn.',
+      l02: 'Tāmen zhōumò qù kāfēitīng yuēhuì.',
+      l03: 'Hǎojiǔ bùjiàn, wǒmen hǎohǎo liáotiān ba!',
+      l04: 'Xīngqīwǔ wǎnshàng gōngsī yào jùcān.',
+      l05: 'Zhōumò yīqǐ qù kàn diànyǐng ba!',
+      l06: 'Xīngqītiān wǒ qù Xìnyìqū guàngjiē.',
+      l07: 'Zhōumò wǒmen qù Ráohé Yèshì guàngguàng.',
+      l08: 'Dàān Sēnlín Gōngyuán hěn dà hěn shūfú.',
+      l09: 'Xiàngshān shì hěn shòu huānyíng de páshān bùdào.',
+      l10: 'Xiàtiān wǒmen cháng kāichē qù hǎibiān.',
+      l11: 'Wǒ xià gè yuè yào qù Táinán lǚyóu.',
+      l12: 'Zhèlǐ fēngjǐng hǎo měi, wǒmen lái pāizhào.',
+      l13: 'Jīntiān wán de hǎo kāixīn!',
+      l14: 'Zài jiā méishì zuò yǒudiǎn wúliáo.',
+      l15: 'Xièxie nǐ de bāngmáng!',
+      l16: 'Bùhǎoyìsi, qǐngwèn jiéyùnzhàn zěnme zǒu?',
+      l17: 'Méiguānxì, bùyòng kèqì.',
+      l18: 'Zhè jiàn shì jiù bàituō nǐ le!',
+      l19: 'Xiàbān le, zhōumò yúkuài!',
+      l20: 'Jīntiān hěn kāixīn, xiàcì jiàn!'
+    };
+
     function parseParts(partsStr) {
       if (!partsStr) return [];
       return partsStr.split('|').map(pair => {
@@ -560,7 +833,7 @@
     }
 
     const BASE_CARDS = RAW_CARDS.map(([id, deck, lvl, en, pos, zh, zhuyin, pinyin, exZh, exEn, partsStr, x, y, icon, anchor]) => ({
-      id, deck, lvl, en, pos, zh, zhuyin, pinyin, exZh, exEn,
+      id, deck, lvl, en, pos, zh, zhuyin, pinyin, exZh, exPy: EX_PINYIN[id] || '', exEn,
       parts: parseParts(partsStr),
       mapPos: { x, y, icon, anchor }
     }));
@@ -574,6 +847,7 @@
       levelFilter: 'ALL',
       showZhuyin: true,
       showPinyin: true,
+      showExHanzi: false,
       srs: {},
       customCards: [],
       zyPractice: {
@@ -658,7 +932,10 @@
     }
 
     function applyTheme() {
-      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      const isDark = state.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const metaTheme = document.getElementById('theme-color-meta');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#000000' : '#F2F2F7');
     }
 
     function toggleTheme() {
@@ -858,7 +1135,7 @@
       const todayCount = state.stats.todayDate === getTodayStr() ? state.stats.todayCount : 0;
 
       container.innerHTML = `
-        <div class="flex-1 overflow-y-auto no-scrollbar px-4 safe-top pb-6">
+        <div class="view-scroll no-scrollbar px-4 safe-top pb-6">
           <!-- Top Header -->
           <div class="flex items-center justify-between mb-3">
             <div>
@@ -984,6 +1261,15 @@
     function renderCardBackDetails(card) {
       const rad = findRadicalForWord(card.zh);
       const hasParts = card.parts && card.parts.length >= 2;
+
+      // Subtly highlight target word's Pinyin inside the example sentence
+      let exPyHtml = card.exPy || card.pinyin;
+      if (card.exPy && card.pinyin) {
+        const escaped = card.pinyin.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(`(${escaped})`, 'ig');
+        exPyHtml = card.exPy.replace(re, '<span class="text-ios-blue dark:text-blue-400 font-black">$1</span>');
+      }
+
       return `
         <div class="reveal-anim border-t border-slate-100 dark:border-slate-800 pt-3.5 mt-2 space-y-3.5">
           <!-- Traditional Chinese + Zhuyin + Pinyin -->
@@ -1023,19 +1309,19 @@
             <button class="play-normal-btn tap-btn py-2.5 rounded-2xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 font-bold text-sm flex items-center justify-center gap-1.5">
               <span>🔊</span><span>Listen</span>
             </button>
-            <button class="play-slow-btn tap-btn py-2.5 rounded-2xl bg-slate-100 dark:bg-ios-darkElevated border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm flex items-center justify-center gap-1.5">
-              <span>🐢</span><span>Slow 0.7x</span>
-            </button>
-          </div>
-
-          <!-- Example Sentence -->
+          <!-- Everyday Example (Pinyin Primary + Optional Hanzi Toggle) -->
           <div class="bg-slate-50 dark:bg-ios-darkElevated/70 rounded-2xl p-3 border border-slate-200/70 dark:border-slate-700/70">
-            <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
               <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Everyday Example</span>
-              <button class="play-ex-btn tap-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-blue-600 dark:text-blue-400">🔊 Play</button>
+              <div class="flex items-center gap-1">
+                <button class="toggle-ex-hanzi tap-btn px-2 py-1 rounded-lg border text-[11px] font-tc font-bold ${state.showExHanzi ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-400 text-blue-700 dark:text-blue-300' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400'}" title="Toggle Chinese characters">漢</button>
+                <button class="play-ex-btn tap-btn px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-blue-600 dark:text-blue-400">🔊 Play</button>
+                <button class="play-ex-slow-btn tap-btn px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300" title="Slow 0.7x">🐢</button>
+              </div>
             </div>
-            <div class="font-tc text-base font-bold text-slate-900 dark:text-white leading-snug">${card.exZh}</div>
+            <div class="text-base font-bold text-slate-900 dark:text-white leading-snug tracking-tight">${exPyHtml}</div>
             <div class="text-xs text-slate-600 dark:text-slate-300 font-medium mt-1">${card.exEn}</div>
+            ${state.showExHanzi && card.exZh ? `<div class="font-tc text-sm font-semibold text-slate-500 dark:text-slate-400 mt-1.5 pt-1.5 border-t border-slate-200/60 dark:border-slate-700/60">${card.exZh}</div>` : ''}
           </div>
 
           <!-- Radical Spotlight -->
@@ -1112,15 +1398,15 @@
           <div class="h-full bg-ios-blue transition-all duration-300" style="width:${progressPct}%"></div>
         </div>
 
-        <div class="flex-1 overflow-y-auto no-scrollbar p-4 flex flex-col">
-          <div class="bg-white dark:bg-ios-darkCard rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-800 p-5 flex-1 flex flex-col">
+        <div class="view-scroll no-scrollbar p-4 flex flex-col">
+          <div class="bg-white dark:bg-ios-darkCard rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-800 p-5 flex-1 flex flex-col justify-center">
             <div class="flex items-center justify-between mb-2">
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${card.lvl === 'A1' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'}">${card.lvl}</span>
               <span class="text-xs font-semibold text-slate-400 italic">${card.pos}</span>
             </div>
 
             <div class="${studySession.revealed ? 'py-1' : 'flex-1 flex flex-col items-center justify-center py-8'} text-center">
-              <div class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-snug">${card.en}</div>
+              <div class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-snug">${card.en}</div>
               ${!studySession.revealed ? `<p class="text-xs text-slate-400 mt-3 font-medium">Think of the Taiwanese Mandarin word...</p>` : ''}
             </div>
 
@@ -1128,24 +1414,24 @@
           </div>
         </div>
 
-        <footer class="safe-bottom px-4 pt-2 bg-ios-bg/95 dark:bg-ios-darkBg/95 backdrop-blur-md shrink-0">
+        <footer class="safe-bottom px-4 pt-2.5 bg-ios-bg/95 dark:bg-ios-darkBg/95 backdrop-blur-md border-t border-slate-200/60 dark:border-slate-800/70 shrink-0">
           ${!studySession.revealed ? `
-            <button id="reveal-btn" class="tap-btn w-full py-4 rounded-2xl bg-ios-blue text-white font-extrabold text-base shadow-lg">Reveal Answer</button>
+            <button id="reveal-btn" class="tap-btn w-full min-h-[54px] py-4 rounded-2xl bg-ios-blue text-white font-extrabold text-base shadow-lg">Reveal Answer</button>
           ` : `
             <div class="grid grid-cols-4 gap-2">
-              <button data-rate="1" class="rate-btn tap-btn py-3 rounded-2xl bg-rose-500 text-white flex flex-col items-center justify-center shadow-sm">
+              <button data-rate="1" class="rate-btn tap-btn min-h-[54px] py-3 rounded-2xl bg-rose-500 text-white flex flex-col items-center justify-center shadow-sm">
                 <span class="text-xs font-extrabold">Again</span>
                 <span class="text-[10px] opacity-90 font-semibold">${previewInterval(card.id, 1)}</span>
               </button>
-              <button data-rate="2" class="rate-btn tap-btn py-3 rounded-2xl bg-amber-500 text-white flex flex-col items-center justify-center shadow-sm">
+              <button data-rate="2" class="rate-btn tap-btn min-h-[54px] py-3 rounded-2xl bg-amber-500 text-white flex flex-col items-center justify-center shadow-sm">
                 <span class="text-xs font-extrabold">Hard</span>
                 <span class="text-[10px] opacity-90 font-semibold">${previewInterval(card.id, 2)}</span>
               </button>
-              <button data-rate="3" class="rate-btn tap-btn py-3 rounded-2xl bg-emerald-500 text-white flex flex-col items-center justify-center shadow-sm">
+              <button data-rate="3" class="rate-btn tap-btn min-h-[54px] py-3 rounded-2xl bg-emerald-500 text-white flex flex-col items-center justify-center shadow-sm">
                 <span class="text-xs font-extrabold">Good</span>
                 <span class="text-[10px] opacity-90 font-semibold">${previewInterval(card.id, 3)}</span>
               </button>
-              <button data-rate="4" class="rate-btn tap-btn py-3 rounded-2xl bg-ios-blue text-white flex flex-col items-center justify-center shadow-sm">
+              <button data-rate="4" class="rate-btn tap-btn min-h-[54px] py-3 rounded-2xl bg-ios-blue text-white flex flex-col items-center justify-center shadow-sm">
                 <span class="text-xs font-extrabold">Easy</span>
                 <span class="text-[10px] opacity-90 font-semibold">${previewInterval(card.id, 4)}</span>
               </button>
@@ -1156,29 +1442,29 @@
 
       container.querySelector('#exit-study-btn').onclick = () => {
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        studySession = null;
-        render();
-      };
-      container.querySelector('#study-to-map').onclick = () => {
-        mapState.deckId = card.deck;
-        mapState.selectedId = card.id;
-        mapState.revealed = false;
-        studySession = null;
-        currentTab = 'decks';
-        deckViewMode = 'map';
-        render();
-      };
-      container.querySelector('#toggle-zy').onclick = () => { state.showZhuyin = !state.showZhuyin; saveState(); render(); };
-      container.querySelector('#toggle-py').onclick = () => { state.showPinyin = !state.showPinyin; saveState(); render(); };
-      container.querySelector('#open-zy-guide-study').onclick = () => openZhuyinGuideModal(studySession.revealed ? 'card' : 'how', studySession.revealed ? card : null);
+    function bindCardBackEvents(scope, card, onToggleHanzi = null) {
+      const tapZy = scope.querySelector('.tap-zy-breakdown');
+      const pillZy = scope.querySelector('.pill-zy-guide');
+      if (tapZy) tapZy.onclick = () => openZhuyinGuideModal('card', card);
+      if (pillZy) pillZy.onclick = () => openZhuyinGuideModal('card', card);
 
-      if (!studySession.revealed) {
-        container.querySelector('#reveal-btn').onclick = () => { studySession.revealed = true; render(); };
-      } else {
-        bindCardBackEvents(container, card);
-        container.querySelectorAll('.rate-btn').forEach(btn => {
-          btn.onclick = () => handleRating(Number(btn.dataset.rate));
-        });
+      const playBtn = scope.querySelector('.play-normal-btn');
+      const slowBtn = scope.querySelector('.play-slow-btn');
+      const exBtn = scope.querySelector('.play-ex-btn');
+      const exSlowBtn = scope.querySelector('.play-ex-slow-btn');
+      const exHanziBtn = scope.querySelector('.toggle-ex-hanzi');
+
+      if (playBtn) playBtn.onclick = () => speakTW(card.zh, 0.95, playBtn);
+      if (slowBtn) slowBtn.onclick = () => speakTW(card.zh, 0.7, slowBtn);
+      if (exBtn) exBtn.onclick = () => speakTW(card.exZh || card.zh, 0.95, exBtn);
+      if (exSlowBtn) exSlowBtn.onclick = () => speakTW(card.exZh || card.zh, 0.7, exSlowBtn);
+      if (exHanziBtn) {
+        exHanziBtn.onclick = () => {
+          state.showExHanzi = !state.showExHanzi;
+          saveState();
+          if (onToggleHanzi) onToggleHanzi();
+          else render();
+        };
       }
     }
 
@@ -1325,7 +1611,8 @@
           <text x="6" y="83" font-size="3.4" font-weight="800" fill="${txt}">SOCIAL PHRASES</text>
         `
       };
-      return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full block">${scenes[deckId] || scenes.morning}</svg>`;
+      // Tall portrait 380x560 canvas scaling the 100x100 architectural layout cleanly to fill iPhone 18 Pro height
+      return `<svg viewBox="0 0 380 560" preserveAspectRatio="none" class="w-full h-full block"><g transform="scale(3.8, 5.6)">${scenes[deckId] || scenes.morning}</g></svg>`;
     }
 
     function renderMapScreen(container) {
@@ -1387,17 +1674,17 @@
             </div>
           </div>
 
-          <!-- Interactive Scene Map Viewport -->
-          <div class="flex-1 overflow-auto p-3 pt-1">
+          <!-- Interactive Scene Map Viewport (Fills Full Remaining Portrait Height) -->
+          <div class="flex-1 min-h-0 overflow-auto p-3 pt-1 flex flex-col">
             ${visibleCards.length === 0 ? `
-              <div class="h-full flex flex-col items-center justify-center text-center p-6 bg-white dark:bg-ios-darkCard rounded-3xl border border-slate-200 dark:border-slate-800">
+              <div class="flex-1 flex flex-col items-center justify-center text-center p-6 bg-white dark:bg-ios-darkCard rounded-3xl border border-slate-200 dark:border-slate-800">
                 <div class="text-4xl mb-2">🗺️</div>
                 <div class="font-extrabold text-sm mb-1">No words in "${mapState.filter}" yet</div>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Switch filter to "All" or study a few flashcards in this deck first.</p>
                 <button id="map-reset-filter" class="tap-btn px-4 py-2 rounded-xl bg-ios-blue text-white text-xs font-extrabold">Show All Pins</button>
               </div>
             ` : `
-              <div class="relative rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm bg-white dark:bg-ios-darkCard mx-auto" style="width:${mapState.zoom === 1 ? '100%' : '140%'}; aspect-ratio: 4 / 5;">
+              <div class="relative flex-1 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm bg-white dark:bg-ios-darkCard mx-auto" style="width:${mapState.zoom === 1 ? '100%' : '140%'}; min-height:${mapState.zoom === 1 ? '100%' : '140%'};">
                 ${getSceneSVG(deck.id)}
                 ${visibleCards.map(c => {
                   const s = state.srs[c.id];
@@ -1522,7 +1809,7 @@
           openMapCardSheet(visibleCards);
         };
       } else {
-        bindCardBackEvents(root, card);
+        bindCardBackEvents(root, card, () => openMapCardSheet(visibleCards));
         root.querySelectorAll('.mrate-btn').forEach(btn => {
           btn.onclick = () => {
             rateCard(card.id, Number(btn.dataset.mrate));
@@ -1802,7 +2089,7 @@
             <button data-pmode="tone" class="pmode-btn py-1.5 rounded-lg ${practiceState.mode === 'tone' ? 'bg-white dark:bg-ios-darkElevated text-slate-900 dark:text-white shadow-xs' : 'text-slate-500'}">🎵 Tones</button>
           </div>
 
-          <div class="flex-1 overflow-y-auto no-scrollbar flex flex-col">
+          <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar flex flex-col justify-between">
             ${bodyHtml}
           </div>
         </div>
@@ -1898,18 +2185,30 @@
               `).join('')}
             </div>
           </div>
-          <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 space-y-2">
+          <div class="view-scroll no-scrollbar px-4 pb-6 space-y-2">
             ${filtered.map(c => `
-              <div class="bg-white dark:bg-ios-darkCard rounded-2xl p-3 border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="flex items-baseline gap-2">
-                    <span class="font-tc text-xl font-black">${c.zh}</span>
-                    <span class="font-tc text-xs font-bold text-blue-600 dark:text-blue-400">${c.zhuyin}</span>
-                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">${c.lvl}</span>
+              <div class="bg-white dark:bg-ios-darkCard rounded-2xl p-3 border border-slate-200/70 dark:border-slate-800 space-y-1.5">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="flex items-baseline gap-2">
+                      <span class="font-tc text-xl font-black">${c.zh}</span>
+                      <span class="font-tc text-xs font-bold text-blue-600 dark:text-blue-400">${c.zhuyin}</span>
+                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">${c.lvl}</span>
+                    </div>
+                    <div class="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5">${c.pinyin} · <span class="text-slate-900 dark:text-white">${c.en}</span></div>
                   </div>
-                  <div class="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5">${c.pinyin} · <span class="text-slate-900 dark:text-white">${c.en}</span></div>
+                  <button data-speak="${c.zh}" class="browse-speak tap-btn w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">🔊</button>
                 </div>
-                <button data-speak="${c.zh}" class="browse-speak tap-btn w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">🔊</button>
+                ${c.exPy ? `
+                  <div class="pt-1.5 border-t border-slate-100 dark:border-slate-800/80 flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-slate-800 dark:text-slate-200 leading-snug">${c.exPy}</div>
+                      <div class="text-[11px] text-slate-500 dark:text-slate-400">${c.exEn}</div>
+                      ${state.showExHanzi && c.exZh ? `<div class="font-tc text-[11px] text-slate-400 mt-0.5">${c.exZh}</div>` : ''}
+                    </div>
+                    <button data-speak="${c.exZh || c.zh}" class="browse-speak tap-btn px-2 py-1 rounded-lg bg-slate-100 dark:bg-ios-darkElevated text-[10px] font-bold text-slate-600 dark:text-slate-300 shrink-0">🔊 Ex</button>
+                  </div>
+                ` : ''}
               </div>
             `).join('')}
           </div>
@@ -1948,7 +2247,9 @@
               <div><label class="text-xs font-bold text-slate-500">Pinyin *</label><input name="pinyin" required placeholder="bīng nátiě" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-ios-darkElevated outline-none" /></div>
             </div>
             <div><label class="text-xs font-bold text-slate-500">Deck</label><select name="deck" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-ios-darkElevated outline-none">${DECKS.map(d => `<option value="${d.id}">${d.icon} ${d.name}</option>`).join('')}</select></div>
-            <div><label class="text-xs font-bold text-slate-500">Example Sentence (Optional)</label><input name="exZh" placeholder="我要一杯冰拿鐵。" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-ios-darkElevated font-tc outline-none" /></div>
+            <div><label class="text-xs font-bold text-slate-500">Example Sentence (Pinyin) *</label><input name="exPy" required placeholder="Wǒ yào yī bēi bīng nátiě." class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-ios-darkElevated outline-none" /></div>
+            <div><label class="text-xs font-bold text-slate-500">Example Translation (English)</label><input name="exEn" placeholder="I want a cup of iced latte." class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-ios-darkElevated outline-none" /></div>
+            <div><label class="text-xs font-bold text-slate-500">Example Chinese (Optional, for audio)</label><input name="exZh" placeholder="我要一杯冰拿鐵。" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-ios-darkElevated font-tc outline-none" /></div>
             <button type="submit" class="tap-btn w-full py-3.5 rounded-2xl bg-ios-blue text-white font-extrabold mt-2">Save Card</button>
           </form>
         </div>
@@ -1963,8 +2264,10 @@
           id: 'custom_' + Date.now(), deck: fd.get('deck'), lvl: fd.get('lvl'),
           en: fd.get('en').trim(), pos: 'custom', zh: fd.get('zh').trim(),
           zhuyin: fd.get('zhuyin').trim(), pinyin: fd.get('pinyin').trim(),
+          exPy: fd.get('exPy').trim(),
           exZh: (fd.get('exZh') || '').trim() || fd.get('zh').trim(),
-          exEn: fd.get('en').trim(), parts: [],
+          exEn: (fd.get('exEn') || '').trim() || fd.get('en').trim(),
+          parts: [],
           mapPos: { x: 50, y: 50, icon: '✨', anchor: 'Custom' }
         });
         saveState(); closeModal(); render(); showToast('Card added!');
@@ -1973,7 +2276,7 @@
 
     function renderRadicalsScreen(container) {
       container.innerHTML = `
-        <div class="flex-1 overflow-y-auto no-scrollbar px-4 safe-top pb-6">
+        <div class="view-scroll no-scrollbar px-4 safe-top pb-6">
           <h1 class="text-xl font-extrabold mb-1">Key Radicals <span class="font-tc text-ios-blue">部首</span></h1>
           <p class="text-xs text-slate-500 dark:text-slate-400 mb-3.5">Tap any example word to hear its Taiwanese Mandarin pronunciation.</p>
           <div class="space-y-2.5">
@@ -2008,7 +2311,7 @@
       const todayCount = state.stats.todayDate === getTodayStr() ? state.stats.todayCount : 0;
 
       container.innerHTML = `
-        <div class="flex-1 overflow-y-auto no-scrollbar px-4 safe-top pb-6 space-y-3.5">
+        <div class="view-scroll no-scrollbar px-4 safe-top pb-6 space-y-3.5">
           <h1 class="text-xl font-extrabold">Stats & Backup</h1>
           <div class="grid grid-cols-2 gap-2.5">
             <div class="bg-white dark:bg-ios-darkCard rounded-2xl p-4 border border-slate-200/70 dark:border-slate-800">
@@ -2294,6 +2597,19 @@
 
     applyTheme();
     render();
+
+    // Re-fit dynamic panels/SVG scenes after iOS completes standalone viewport expansion
+    let resizeRaf = null;
+    const handleViewportResize = () => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        if (!studySession && currentTab === 'decks' && deckViewMode === 'map') render();
+      });
+    };
+    window.addEventListener('resize', handleViewportResize);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', handleViewportResize);
+    }
   </script>
 </body>
 </html>
