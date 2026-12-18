@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Taipei Anki — 台北字卡</title>
 
   <!-- iOS Home Screen / Standalone PWA Meta Tags -->
@@ -59,15 +59,35 @@
       --rose: #FB7185;
       --rose-bg: rgba(244, 63, 94, 0.16);
     }
+    html[data-theme="tea-garden"] {
+      --bg: #F1F5E9; --card: #FCFFF7; --elev: #E5EDD9; --text: #203326; --muted: #657B68;
+      --border: rgba(95, 132, 91, 0.25); --blue: #397B55; --blue-bg: #E3F1E5; --blue-text: #286342;
+      --indigo: #5B6E9C; --indigo-bg: #E9EDF7; --amber: #A56A16; --amber-bg: #FAF0D8;
+      --emerald: #26804F; --emerald-bg: #E1F2E6; --rose: #C34855; --rose-bg: #FBE8E8;
+    }
+    html[data-theme="night-market"] {
+      --bg: #19171E; --card: #26232D; --elev: #332F3A; --text: #FFF8EE; --muted: #C2B5A7;
+      --border: rgba(250, 184, 76, 0.22); --blue: #F0A72E; --blue-bg: rgba(240, 167, 46, 0.17); --blue-text: #FFD07A;
+      --indigo: #B2A0FF; --indigo-bg: rgba(145, 124, 230, 0.2); --amber: #FFC266; --amber-bg: rgba(255, 194, 102, 0.15);
+      --emerald: #58D39A; --emerald-bg: rgba(66, 197, 138, 0.16); --rose: #FF7E8C; --rose-bg: rgba(255, 126, 140, 0.16);
+    }
+    html[data-theme="harbor-dusk"] {
+      --bg: #14202B; --card: #1D2D3A; --elev: #263A48; --text: #F4FAFC; --muted: #A2BAC4;
+      --border: rgba(122, 184, 197, 0.22); --blue: #60C0D2; --blue-bg: rgba(96, 192, 210, 0.16); --blue-text: #8FE0EA;
+      --indigo: #ADB7FF; --indigo-bg: rgba(143, 151, 240, 0.17); --amber: #F4BD6A; --amber-bg: rgba(244, 189, 106, 0.16);
+      --emerald: #5DD4A0; --emerald-bg: rgba(93, 212, 160, 0.16); --rose: #FF8F9D; --rose-bg: rgba(255, 143, 157, 0.16);
+    }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    button { touch-action: manipulation; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
     html, body {
       width: 100%; height: 100dvh; margin: 0; padding: 0; overflow: hidden;
       background: var(--bg); color: var(--text); font-family: var(--font-sans);
       -webkit-text-size-adjust: 100%; user-select: none;
     }
     @media (display-mode: standalone), (display-mode: fullscreen) {
-      html, body { height: 100vh !important; min-height: 100vh !important; }
+      html, body { height: 100dvh !important; min-height: 100dvh !important; }
     }
 
     #app {
@@ -86,7 +106,7 @@
 
     .safe-top { padding-top: max(12px, var(--sat)); }
     .safe-bottom { padding-bottom: max(10px, var(--sab)); }
-    .tc { font-family: var(--font-tc); }
+    .tc { font-family: var(--font-tc); user-select: text; -webkit-user-select: text; }
     .tap { transition: transform 0.11s ease, opacity 0.11s ease; cursor: pointer; }
     .tap:active { transform: scale(0.96); opacity: 0.85; }
     .hidden { display: none !important; }
@@ -100,7 +120,7 @@
     .nav-btn {
       background: none; border: none; color: var(--muted); font-family: inherit;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 4px 0; border-radius: 12px; font-size: 11px; font-weight: 700; cursor: pointer;
+      min-height: 48px; padding: 4px 0; border-radius: 12px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
     .nav-btn.active { color: var(--blue); }
     .nav-ico { font-size: 19px; line-height: 1.1; margin-bottom: 2px; }
@@ -122,7 +142,7 @@
     }
     .btn {
       border: none; border-radius: 14px; font-family: inherit; font-weight: 800;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 44px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .btn-primary { background: var(--blue); color: #fff; }
     .btn-soft { background: var(--elev); color: var(--text); border: 1px solid var(--border); }
@@ -136,14 +156,16 @@
     }
     .seg-2 { grid-template-columns: 1fr 1fr; }
     .seg-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .seg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .seg-btn {
       border: none; background: transparent; color: var(--muted); font-family: inherit;
-      font-size: 12px; font-weight: 800; padding: 8px 6px; border-radius: 10px; cursor: pointer;
+      min-height: 44px; font-size: 12px; font-weight: 800; padding: 8px 6px; border-radius: 10px; cursor: pointer;
     }
     .seg-btn.active { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
 
     .pill {
       display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
+      min-height: 44px;
       border-radius: 999px; font-size: 11px; font-weight: 800; border: 1px solid var(--border);
       background: var(--card); color: var(--muted); cursor: pointer; white-space: nowrap;
     }
@@ -198,6 +220,10 @@
       background: var(--indigo-bg); border: 1px solid rgba(79,70,229,0.28);
       border-radius: 16px; padding: 10px;
     }
+
+    .theme-choice { width: 100%; justify-content: flex-start; text-align: left; padding: 10px 12px; }
+    .theme-swatch { width: 28px; height: 28px; border-radius: 9px; border: 1px solid var(--border); flex-shrink: 0; }
+    .theme-choice[aria-pressed="true"] { outline: 2px solid var(--blue); }
 
     /* Scene Map */
     .map-stage {
@@ -256,10 +282,14 @@
     #toast.show { opacity: 1; }
 
     input, select {
-      width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--elev); color: var(--text); font-family: inherit; font-size: 14px; outline: none;
+      width: 100%; min-height: 44px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--elev); color: var(--text); font-family: inherit; font-size: 16px; outline: none;
     }
     input:focus, select:focus { border-color: var(--blue); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body>
@@ -708,6 +738,13 @@
      * 4. STATE, STORAGE & HELPERS
      * ========================================================================= */
     const STORAGE_KEY = "taipei_anki_state";
+    const THEMES = [
+      { id: "light", name: "Daylight", icon: "☀️", color: "#F2F2F7", dark: false },
+      { id: "tea-garden", name: "Tea Garden", icon: "🍵", color: "#E5EDD9", dark: false },
+      { id: "dark", name: "Midnight", icon: "🌙", color: "#000000", dark: true },
+      { id: "night-market", name: "Night Market", icon: "🏮", color: "#19171E", dark: true },
+      { id: "harbor-dusk", name: "Harbor Dusk", icon: "🌆", color: "#14202B", dark: true }
+    ];
     const DEFAULT_STATE = {
       theme: (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light",
       levelFilter: "ALL",
@@ -717,6 +754,7 @@
       srs: {},
       customCards: [],
       zyPractice: { mastered: [], correct: 0, attempts: 0, streak: 0, guideHints: true, pinyinHints: true },
+      listening: { correct: 0, attempts: 0, streak: 0 },
       stats: { streak: 0, lastStudyDate: null, todayDate: null, todayCount: 0, totalReviews: 0 }
     };
 
@@ -734,6 +772,7 @@
               return {
                 ...base, ...p,
                 zyPractice: { ...base.zyPractice, ...(p.zyPractice || {}) },
+                listening: { ...base.listening, ...(p.listening || {}) },
                 stats: { ...base.stats, ...(p.stats || {}) },
                 customCards: Array.isArray(p.customCards) ? p.customCards : []
               };
@@ -756,6 +795,7 @@
     let practiceState = {
       mode: "typer", drillGroup: "ALL", drillTarget: null, drillOptions: [], drillFeedback: null,
       typerCard: null, typerSylIdx: 0, typerInput: [], typerShake: false, typerDone: false,
+      listenTarget: null, listenOptions: [], listenFeedback: null,
       toneTarget: null, toneFeedback: null
     };
 
@@ -774,10 +814,45 @@
     }
 
     function applyTheme() {
-      const dark = state.theme === "dark";
+      if (!THEMES.some(t => t.id === state.theme)) state.theme = "light";
+      const theme = THEMES.find(t => t.id === state.theme) || THEMES[0];
+      const dark = theme.dark;
+      document.documentElement.dataset.theme = theme.id;
       document.documentElement.classList.toggle("dark", dark);
       const m = document.getElementById("theme-color-meta");
-      if (m) m.setAttribute("content", dark ? "#000000" : "#F2F2F7");
+      if (m) m.setAttribute("content", theme.color);
+    }
+
+    function openThemePicker() {
+      const modal = document.getElementById("modal-root");
+      if (!modal) return;
+      modal.innerHTML = `
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="theme-title">
+          <div class="between" style="padding:14px 16px;border-bottom:1px solid var(--border);">
+            <div id="theme-title" style="font-size:17px;font-weight:900;">Choose a Theme</div>
+            <button id="theme-close" class="btn btn-soft tap" style="width:44px;height:44px;border-radius:50%;font-size:14px;">✕</button>
+          </div>
+          <div class="view-scroll no-sb pad col gap-2" style="padding-top:12px;padding-bottom:24px;">
+            ${THEMES.map(theme => `
+              <button data-theme-choice="${theme.id}" class="theme-choice btn btn-soft tap" aria-pressed="${state.theme === theme.id}">
+                <span class="theme-swatch" style="background:${theme.color};"></span>
+                <span class="flex-1">${theme.icon} ${theme.name}</span>
+                ${state.theme === theme.id ? "✓" : ""}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+      modal.classList.remove("hidden");
+      modal.onclick = e => { if (e.target === modal) closeModal(); };
+      const close = modal.querySelector("#theme-close");
+      if (close) close.onclick = closeModal;
+      modal.querySelectorAll("[data-theme-choice]").forEach(button => {
+        button.onclick = () => {
+          state.theme = button.dataset.themeChoice;
+          saveState(); applyTheme(); closeModal(); render();
+        };
+      });
     }
 
     function showToast(msg) {
@@ -796,10 +871,13 @@
     function loadVoices() {
       if (!("speechSynthesis" in window)) return;
       const vs = window.speechSynthesis.getVoices() || [];
-      twVoice = vs.find(v => v.lang === "zh-TW" || v.lang === "zh_TW")
-        || vs.find(v => (v.lang || "").toLowerCase().includes("zh-tw"))
-        || vs.find(v => (v.lang || "").toLowerCase().startsWith("zh"))
+      const locale = v => (v.lang || "").replace(/_/g, "-").toLowerCase();
+      const taiwanVoices = vs.filter(v => /^zh-(?:hant-)?tw(?:-|$)/.test(locale(v)));
+      twVoice = taiwanVoices.find(v => locale(v) === "zh-tw")
+        || taiwanVoices.find(v => locale(v) === "zh-hant-tw")
+        || taiwanVoices[0]
         || null;
+      return twVoice;
     }
     if ("speechSynthesis" in window) {
       loadVoices();
@@ -809,13 +887,24 @@
     function speakTW(text, rate) {
       if (!text || !("speechSynthesis" in window)) return;
       try {
+        const voice = loadVoices();
+        if (!voice || !/^zh-(?:hant-)?tw(?:-|$)/.test((voice.lang || "").replace(/_/g, "-").toLowerCase())) {
+          showToast("Taiwan Mandarin voice unavailable. Enable a zh-TW voice in iPhone settings and try again.");
+          return;
+        }
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = "zh-TW";
-        if (twVoice) u.voice = twVoice;
+        u.lang = (voice.lang || "zh-TW").replace(/_/g, "-");
+        u.voice = voice;
         u.rate = rate || 0.95;
         window.speechSynthesis.speak(u);
       } catch (e) {}
+    }
+
+    function tagMandarinText(root) {
+      if (!root || !root.querySelectorAll) return;
+      if (root.matches && root.matches(".tc")) root.lang = "zh-Hant-TW";
+      root.querySelectorAll(".tc").forEach(el => { el.lang = "zh-Hant-TW"; });
     }
 
     /* =========================================================================
@@ -956,7 +1045,7 @@
             </div>
             <div class="row gap-1">
               <button id="btn-zy-home" class="btn btn-blue-soft tap tc" style="padding:8px 11px;font-size:12px;border-radius:999px;">ㄅㄆㄇ Guide</button>
-              <button id="btn-theme" class="btn btn-soft tap" style="width:38px;height:38px;border-radius:50%;font-size:16px;">${state.theme === "dark" ? "☀️" : "🌙"}</button>
+              <button id="btn-theme" class="btn btn-soft tap" style="width:44px;height:44px;border-radius:50%;font-size:17px;" aria-label="Choose theme" title="Choose theme">🎨</button>
             </div>
           </div>
 
@@ -1002,7 +1091,7 @@
                       </div>
                     </div>
                   </button>
-                  <button data-mdeck="${d.id}" class="deck-map-open btn btn-soft tap shrink-0" style="width:38px;height:38px;border-radius:12px;font-size:16px;" title="Scene Map">🗺️</button>
+                  <button data-mdeck="${d.id}" class="deck-map-open btn btn-soft tap shrink-0" style="width:44px;height:44px;border-radius:12px;font-size:16px;" title="Scene Map" aria-label="Open ${escHtml(d.name)} scene map">🗺️</button>
                 </div>
               `;
             }).join("")}
@@ -1013,7 +1102,7 @@
       const bZy = root.querySelector("#btn-zy-home");
       if (bZy) bZy.onclick = () => openZyGuide("how", null);
       const bTh = root.querySelector("#btn-theme");
-      if (bTh) bTh.onclick = () => { state.theme = state.theme === "dark" ? "light" : "dark"; saveState(); applyTheme(); render(); };
+      if (bTh) bTh.onclick = openThemePicker;
       const bMap = root.querySelector("#go-map-mode");
       if (bMap) bMap.onclick = () => { deckViewMode = "map"; render(); };
       const bQuick = root.querySelector("#btn-quick-study");
@@ -1219,7 +1308,7 @@
 
       if (!studySession.revealed) {
         const bRev = root.querySelector("#btn-reveal");
-        if (bRev) bRev.onclick = () => { studySession.revealed = true; render(); };
+        if (bRev) bRev.onclick = () => { studySession.revealed = true; render(); speakTW(card.zh, 0.95); };
       } else {
         bindCardBack(root, card, () => render());
         root.querySelectorAll(".rate-btn").forEach(b => {
@@ -1365,7 +1454,7 @@
             <span class="pill active" style="cursor:default;">📍 ${escHtml(card.mapPos.anchor)}</span>
             <div class="row gap-1">
               <button id="ms-next" class="btn btn-soft tap" style="padding:6px 10px;font-size:12px;border-radius:10px;">Next Pin →</button>
-              <button id="ms-close" class="btn btn-soft tap" style="width:32px;height:32px;border-radius:50%;font-size:12px;">✕</button>
+              <button id="ms-close" class="btn btn-soft tap" style="width:44px;height:44px;border-radius:50%;font-size:12px;" aria-label="Close">✕</button>
             </div>
           </div>
           <div class="view-scroll no-sb pad" style="padding-top:14px;padding-bottom:16px;">
@@ -1404,7 +1493,7 @@
 
       if (!mapState.revealed) {
         const bR = modal.querySelector("#ms-reveal");
-        if (bR) bR.onclick = () => { mapState.revealed = true; openMapSheet(vis); };
+        if (bR) bR.onclick = () => { mapState.revealed = true; openMapSheet(vis); speakTW(card.zh, 0.95); };
       } else {
         bindCardBack(modal, card, () => openMapSheet(vis));
         modal.querySelectorAll("[data-mq]").forEach(b => {
@@ -1444,6 +1533,17 @@
       practiceState.toneFeedback = null;
     }
 
+    function initListen() {
+      const pool = getAllCards().filter(c => state.levelFilter === "ALL" || c.lvl === state.levelFilter);
+      const cards = pool.length ? pool : getAllCards();
+      const target = cards[Math.floor(Math.random() * cards.length)];
+      const distractors = cards.filter(c => c.id !== target.id && c.en.trim().toLowerCase() !== target.en.trim().toLowerCase());
+      const options = [target].concat(distractors.sort(() => Math.random() - 0.5).slice(0, 3));
+      practiceState.listenTarget = target;
+      practiceState.listenOptions = options.sort(() => Math.random() - 0.5);
+      practiceState.listenFeedback = null;
+    }
+
     function handleDaqianKey(sym) {
       if (practiceState.mode !== "typer" || !practiceState.typerCard || practiceState.typerDone) return;
       const syls = practiceState.typerCard.zhuyin.trim().split(/\s+/);
@@ -1481,9 +1581,12 @@
     function renderPractice(root) {
       const p = state.zyPractice;
       const acc = p.attempts > 0 ? Math.round((p.correct / p.attempts) * 100) : 100;
+      const listeningAttempts = state.listening.attempts || 0;
+      const listeningAccuracy = listeningAttempts ? Math.round((state.listening.correct / listeningAttempts) * 100) : 0;
       if (practiceState.mode === "drill" && !practiceState.drillTarget) initDrill();
       if (practiceState.mode === "typer" && !practiceState.typerCard) initTyper();
       if (practiceState.mode === "tone" && !practiceState.toneTarget) initTone();
+      if (practiceState.mode === "listen" && !practiceState.listenTarget) initListen();
 
       let body = "";
       if (practiceState.mode === "typer") {
@@ -1575,7 +1678,7 @@
             ${practiceState.drillFeedback ? `<button id="dr-next" class="btn btn-primary btn-lg tap">Next Symbol →</button>` : ""}
           </div>
         `;
-      } else {
+      } else if (practiceState.mode === "tone") {
         const tt = practiceState.toneTarget;
         body = `
           <div class="col gap-3">
@@ -1609,30 +1712,70 @@
             ${practiceState.toneFeedback ? `<button id="tn-next" class="btn btn-primary btn-lg tap">Next Tone →</button>` : ""}
           </div>
         `;
+      } else {
+        const target = practiceState.listenTarget;
+        const feedback = practiceState.listenFeedback;
+        body = `
+          <div class="col gap-3">
+            <div class="card center col gap-2" style="align-items:center;padding:20px;">
+              <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--muted);">Listen and choose the meaning</div>
+              <div style="font-size:13px;color:var(--muted);">Keep the screen face down or look away while you listen.</div>
+              <div class="row gap-2" style="width:100%;margin-top:4px;">
+                <button id="listen-play" class="btn btn-primary tap flex-1">🔊 Play</button>
+                <button id="listen-slow" class="btn btn-soft tap flex-1">🐢 Slow</button>
+              </div>
+            </div>
+            <div class="col gap-2" role="group" aria-label="English meanings">
+              ${practiceState.listenOptions.map(option => {
+                let style = "";
+                if (feedback && String(option.id) === String(target.id)) style = "background:var(--emerald-bg);border-color:var(--emerald);color:var(--emerald);";
+                else if (feedback && String(option.id) === String(feedback.selectedId)) style = "background:var(--rose-bg);border-color:var(--rose);color:var(--rose);";
+                return `<button data-listen-choice="${escHtml(option.id)}" class="listen-choice btn btn-soft tap" style="justify-content:flex-start;text-align:left;white-space:normal;line-height:1.35;padding:10px 14px;${style}" ${feedback ? "disabled" : ""}>${escHtml(option.en)}</button>`;
+              }).join("")}
+            </div>
+            ${feedback ? `
+              <div class="ex-box center" role="status" aria-live="polite">
+                <div style="font-size:14px;font-weight:900;color:${feedback.correct ? "var(--emerald)" : "var(--rose)"};">${feedback.correct ? "✓ Correct" : "Not quite"}</div>
+                <div class="tc" style="font-size:28px;font-weight:900;margin-top:6px;">${escHtml(target.zh)}</div>
+                <div style="font-size:13px;font-weight:700;color:var(--blue);margin-top:3px;">${escHtml(target.pinyin)} · ${escHtml(target.zhuyin)}</div>
+                <div style="font-size:13px;color:var(--muted);margin-top:3px;">${escHtml(target.en)}</div>
+              </div>
+              <button id="listen-next" class="btn btn-primary btn-lg tap">Next Word →</button>
+            ` : ""}
+          </div>
+        `;
       }
 
       root.innerHTML = `
         <div class="flex-1 col safe-top pad" style="overflow:hidden;padding-bottom:10px;">
           <div class="between shrink-0" style="margin-bottom:8px;">
-            <div style="font-size:20px;font-weight:900;">Zhuyin Trainer <span class="tc" style="color:var(--blue);">ㄅㄆㄇ</span></div>
+            <div style="font-size:20px;font-weight:900;">${practiceState.mode === "listen" ? "Mandarin Listening" : "Zhuyin Trainer"} <span class="tc" lang="zh-Hant-TW" style="color:var(--blue);">ㄅㄆㄇ</span></div>
             <div class="row gap-1" style="font-size:11px;font-weight:800;">
-              <span style="padding:4px 7px;border-radius:8px;background:var(--emerald-bg);color:var(--emerald);">🎯 ${acc}%</span>
-              <span style="padding:4px 7px;border-radius:8px;background:var(--amber-bg);color:var(--amber);">🔥 ${p.streak}</span>
-              <span style="padding:4px 7px;border-radius:8px;background:var(--blue-bg);color:var(--blue);">${p.mastered.length}/37</span>
+              <span style="padding:4px 7px;border-radius:8px;background:var(--emerald-bg);color:var(--emerald);">🎯 ${practiceState.mode === "listen" ? listeningAccuracy : acc}%</span>
+              <span style="padding:4px 7px;border-radius:8px;background:var(--amber-bg);color:var(--amber);">🔥 ${practiceState.mode === "listen" ? state.listening.streak : p.streak}</span>
+              <span style="padding:4px 7px;border-radius:8px;background:var(--blue-bg);color:var(--blue);">${practiceState.mode === "listen" ? listeningAttempts + " plays" : p.mastered.length + "/37"}</span>
             </div>
           </div>
 
-          <div class="seg seg-3 shrink-0" style="margin-bottom:10px;">
+          <div class="seg seg-4 shrink-0" style="margin-bottom:10px;">
             <button data-pm="typer" class="pm-btn seg-btn ${practiceState.mode === "typer" ? "active" : ""}">⌨️ Keyboard</button>
             <button data-pm="drill" class="pm-btn seg-btn ${practiceState.mode === "drill" ? "active" : ""}">🎯 Symbols</button>
             <button data-pm="tone" class="pm-btn seg-btn ${practiceState.mode === "tone" ? "active" : ""}">🎵 Tones</button>
+            <button data-pm="listen" class="pm-btn seg-btn ${practiceState.mode === "listen" ? "active" : ""}">🔊 Listen</button>
           </div>
 
           <div class="view-scroll no-sb col">${body}</div>
         </div>
       `;
 
-      root.querySelectorAll(".pm-btn").forEach(b => { b.onclick = () => { practiceState.mode = b.dataset.pm; render(); }; });
+      root.querySelectorAll(".pm-btn").forEach(b => {
+        b.onclick = () => {
+          practiceState.mode = b.dataset.pm;
+          if (practiceState.mode === "listen") practiceState.listenTarget = null;
+          render();
+          if (practiceState.mode === "listen" && practiceState.listenTarget) speakTW(practiceState.listenTarget.zh, 0.92);
+        };
+      });
 
       if (practiceState.mode === "typer") {
         const bp = root.querySelector("#tp-play");
@@ -1668,7 +1811,7 @@
         });
         const bn = root.querySelector("#dr-next");
         if (bn) bn.onclick = () => { initDrill(); render(); speakTW(ZY_SYMS[practiceState.drillTarget].s, 0.85); };
-      } else {
+      } else if (practiceState.mode === "tone") {
         const tt = practiceState.toneTarget;
         const bp = root.querySelector("#tn-play");
         if (bp) bp.onclick = () => speakTW(tt.ch, 0.82);
@@ -1685,6 +1828,26 @@
         });
         const bn = root.querySelector("#tn-next");
         if (bn) bn.onclick = () => { initTone(); render(); speakTW(practiceState.toneTarget.ch, 0.82); };
+      } else {
+        const target = practiceState.listenTarget;
+        const play = root.querySelector("#listen-play");
+        const slow = root.querySelector("#listen-slow");
+        if (play) play.onclick = () => speakTW(target.zh, 0.92);
+        if (slow) slow.onclick = () => speakTW(target.zh, 0.68);
+        root.querySelectorAll(".listen-choice").forEach(button => {
+          button.onclick = () => {
+            if (practiceState.listenFeedback) return;
+            const selectedId = button.dataset.listenChoice;
+            const correct = String(selectedId) === String(target.id);
+            practiceState.listenFeedback = { selectedId, correct };
+            state.listening.attempts += 1;
+            if (correct) { state.listening.correct += 1; state.listening.streak += 1; }
+            else state.listening.streak = 0;
+            saveState(); render();
+          };
+        });
+        const next = root.querySelector("#listen-next");
+        if (next) next.onclick = () => { initListen(); render(); speakTW(practiceState.listenTarget.zh, 0.92); };
       }
     }
 
@@ -1732,7 +1895,7 @@
                     </div>
                     <div style="font-size:12px;font-weight:600;color:var(--muted);margin-top:2px;">${escHtml(c.pinyin)} · <strong style="color:var(--text);">${escHtml(c.en)}</strong></div>
                   </div>
-                  <button data-sp="${escHtml(c.zh)}" class="sp-btn btn btn-blue-soft tap shrink-0" style="width:38px;height:38px;font-size:16px;">🔊</button>
+                  <button data-sp="${escHtml(c.zh)}" class="sp-btn btn btn-blue-soft tap shrink-0" style="width:44px;height:44px;font-size:16px;" aria-label="Play ${escHtml(c.zh)} audio">🔊</button>
                 </div>
                 ${c.exPy ? `
                   <div class="between gap-2" style="border-top:1px solid var(--border);padding-top:7px;margin-top:4px;">
@@ -1787,7 +1950,7 @@
         <div class="sheet">
           <div class="between" style="padding:14px 16px;border-bottom:1px solid var(--border);">
             <div style="font-size:16px;font-weight:900;">+ Add Custom Card</div>
-            <button id="ac-close" class="btn btn-soft tap" style="width:32px;height:32px;border-radius:50%;font-size:12px;">✕</button>
+            <button id="ac-close" class="btn btn-soft tap" style="width:44px;height:44px;border-radius:50%;font-size:12px;" aria-label="Close">✕</button>
           </div>
           <form id="ac-form" class="view-scroll no-sb pad col gap-2" style="padding-top:12px;padding-bottom:24px;">
             <input name="en" required placeholder="English Word * (e.g. iced latte)" />
@@ -1836,18 +1999,29 @@
       let mastered = 0;
       for (const c of all) if (state.srs[c.id] && state.srs[c.id].status === "mastered") mastered++;
       const todayCount = state.stats.todayDate === getTodayStr() ? state.stats.todayCount : 0;
+      const listeningAttempts = state.listening.attempts || 0;
+      const listeningAccuracy = listeningAttempts ? Math.round((state.listening.correct / listeningAttempts) * 100) : 0;
 
       root.innerHTML = `
         <div class="view-scroll no-sb pad safe-top col gap-3" style="padding-bottom:24px;">
           <div class="between">
             <div style="font-size:20px;font-weight:900;">Stats &amp; Backup</div>
-            <button id="st-theme" class="btn btn-soft tap" style="padding:7px 12px;font-size:12px;">${state.theme === "dark" ? "☀️ Light" : "🌙 Dark"}</button>
+            <button id="st-theme" class="btn btn-soft tap" style="padding:7px 12px;font-size:12px;">🎨 Themes</button>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
             <div class="card"><div style="font-size:11px;font-weight:700;color:var(--muted);">Daily Streak</div><div style="font-size:28px;font-weight:900;color:var(--amber);margin-top:4px;">🔥 ${state.stats.streak}</div></div>
             <div class="card"><div style="font-size:11px;font-weight:700;color:var(--muted);">Reviewed Today</div><div style="font-size:28px;font-weight:900;color:var(--blue);margin-top:4px;">${todayCount}</div></div>
             <div class="card"><div style="font-size:11px;font-weight:700;color:var(--muted);">Mastered Words</div><div style="font-size:28px;font-weight:900;color:var(--emerald);margin-top:4px;">${mastered}<span style="font-size:12px;color:var(--muted);">/${all.length}</span></div></div>
             <div class="card"><div style="font-size:11px;font-weight:700;color:var(--muted);">Zhuyin Mastered</div><div style="font-size:28px;font-weight:900;color:var(--indigo);margin-top:4px;">${state.zyPractice.mastered.length}<span style="font-size:12px;color:var(--muted);">/37</span></div></div>
+          </div>
+
+          <div class="card col gap-2">
+            <div class="between gap-2">
+              <div><div style="font-size:14px;font-weight:800;">Listening Practice</div><div style="font-size:11px;color:var(--muted);margin-top:3px;">Hear a Taiwanese Mandarin word and choose its meaning.</div></div>
+              <div style="font-size:24px;font-weight:900;color:var(--blue);">${listeningAccuracy}%</div>
+            </div>
+            <div class="between" style="font-size:11px;color:var(--muted);"><span>${listeningAttempts} answers</span><span>🔥 ${state.listening.streak} correct in a row</span></div>
+            <button id="btn-start-listening" class="btn btn-blue-soft tap" style="width:100%;">Start Listening Drill</button>
           </div>
 
           <div class="card col gap-2">
@@ -1864,14 +2038,16 @@
       `;
 
       const bt = root.querySelector("#st-theme");
-      if (bt) bt.onclick = () => { state.theme = state.theme === "dark" ? "light" : "dark"; saveState(); applyTheme(); render(); };
+      if (bt) bt.onclick = openThemePicker;
+      const startListening = root.querySelector("#btn-start-listening");
+      if (startListening) startListening.onclick = () => { practiceState.mode = "listen"; practiceState.listenTarget = null; currentTab = "practice"; render(); speakTW(practiceState.listenTarget.zh, 0.92); };
       const be = root.querySelector("#btn-export");
       if (be) be.onclick = () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url; a.download = "taipei-anki-" + getTodayStr() + ".json"; a.click();
-        URL.revokeObjectURL(url); showToast("Backup exported!");
+        setTimeout(() => URL.revokeObjectURL(url), 1000); showToast("Backup exported!");
       };
       const bi = root.querySelector("#inp-import");
       if (bi) bi.onchange = e => {
@@ -1881,7 +2057,14 @@
           try {
             const p = JSON.parse(r.result);
             if (!p || typeof p !== "object") throw new Error();
-            state = Object.assign(cloneDefault(), p);
+            const base = cloneDefault();
+            state = {
+              ...base, ...p,
+              zyPractice: { ...base.zyPractice, ...(p.zyPractice || {}) },
+              listening: { ...base.listening, ...(p.listening || {}) },
+              stats: { ...base.stats, ...(p.stats || {}) },
+              customCards: Array.isArray(p.customCards) ? p.customCards : []
+            };
             saveState(); applyTheme(); render(); showToast("Backup restored!");
           } catch (err) { showToast("Invalid JSON file"); }
         };
@@ -2007,7 +2190,7 @@
                   <div class="truncate" style="font-size:11px;color:var(--muted);">${info.h}</div>
                 </div>
               </div>
-              <button id="zg-rep" class="btn btn-blue-soft tap" style="width:38px;height:38px;">🔊</button>
+              <button id="zg-rep" class="btn btn-blue-soft tap" style="width:44px;height:44px;" aria-label="Play sound">🔊</button>
             </div>
             ${ZY_GROUPS.map(g => `
               <div>
@@ -2030,7 +2213,7 @@
           <div style="padding:12px 16px 10px;border-bottom:1px solid var(--border);" class="shrink-0">
             <div class="between" style="margin-bottom:10px;">
               <div style="font-size:17px;font-weight:900;"><span class="tc" style="color:var(--blue);">ㄅㄆㄇ</span> Zhuyin Guide</div>
-              <button id="zg-close" class="btn btn-soft tap" style="width:32px;height:32px;border-radius:50%;font-size:12px;">✕</button>
+              <button id="zg-close" class="btn btn-soft tap" style="width:44px;height:44px;border-radius:50%;font-size:12px;" aria-label="Close">✕</button>
             </div>
             <div class="seg seg-3">
               <button data-zgt="card" class="zgt-btn seg-btn ${tab === "card" ? "active" : ""}">This Card</button>
@@ -2089,7 +2272,7 @@
       if (!card) return;
       if (e.code === "Space") {
         e.preventDefault();
-        if (!studySession.revealed) { studySession.revealed = true; render(); }
+        if (!studySession.revealed) { studySession.revealed = true; render(); speakTW(card.zh, 0.95); }
       } else if (studySession.revealed) {
         if (["1","2","3","4"].includes(e.key)) handleStudyRate(Number(e.key));
         else if (e.key.toLowerCase() === "r") speakTW(card.zh, 0.95);
@@ -2106,6 +2289,11 @@
     window.addEventListener("resize", onResize);
     if (window.visualViewport) window.visualViewport.addEventListener("resize", onResize);
 
+    if ("MutationObserver" in window) {
+      const languageObserver = new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(tagMandarinText)));
+      languageObserver.observe(document.body, { childList: true, subtree: true });
+      tagMandarinText(document.body);
+    }
     applyTheme();
     render();
   })();
